@@ -1891,7 +1891,7 @@ function irWA(){
   fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify(dataCliente) }).catch(()=>{});
 
   const msg = `¡Hola! Soy ${nombre}.\n\nArmé este carrito:\n\n${productosTexto}\n*Total estimado: ${total}*`;
-  window.location.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+  nvPedidoListo(nombre, mail, "", productosTexto, msg);
 }
 
 function abrirFormulario(){
@@ -2005,7 +2005,7 @@ function enviarPedido(){
   // Cerrar formulario y abrir WhatsApp
   cerrarFormulario();
   const msg = `¡Hola! Soy ${nombre}.\n\nArmé este carrito:\n\n${productosTexto}\n*Total estimado: ${total}*`;
-  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, '_blank');
+  nvPedidoListo(nombre, mail, tel, productosTexto, msg);
 }
 
 
@@ -2643,6 +2643,69 @@ cargarDesdeSheets();
             cards.forEach(function (c) { g.appendChild(c); });
       });
   };
+</script>
+
+<!-- Nervo: pedidos, carritos y visitas al tablero -->
+<style>
+#nvOk{position:fixed;inset:0;z-index:99999;background:rgba(40,30,24,.45);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit}
+#nvOk .nvok-card{background:#FBFAF7;border-radius:24px;max-width:400px;width:100%;padding:28px 24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+#nvOk .nvok-ic{width:58px;height:58px;border-radius:50%;background:#E3EDDC;color:#3F5E31;font-size:28px;line-height:58px;margin:0 auto 14px}
+#nvOk h3{margin:0 0 8px;font-size:22px;color:#3B2C23}
+#nvOk p{margin:0 0 18px;font-size:15px;line-height:1.5;color:#5E4B3E}
+#nvOk button{display:block;width:100%;border:0;border-radius:999px;padding:14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
+#nvOk .nvok-wa{background:#2F6A3A;color:#fff}
+#nvOk .nvok-x{background:transparent;color:#5A4334}
+#nvOk.err .nvok-ic{background:#F5DDD3;color:#8A4A36}
+</style>
+<script>
+(function(){
+  var FN = 'https://ymraduqedgmvstmlqevx.supabase.co/functions/v1/mayorista';
+  var vid = '';
+  try { vid = localStorage.getItem('nvVid') || ''; if (!vid){ vid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('nvVid', vid); } } catch(e){ vid = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  window.__nvTrack = function(o, keep){
+    o.vid = vid;
+    try { return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), keepalive: !!keep }).then(function(r){ return r.json(); }).catch(function(){ return {}; }); }
+    catch(e){ return Promise.resolve({}); }
+  };
+  var nueva = true; try { nueva = !sessionStorage.getItem('nvVis'); sessionStorage.setItem('nvVis', '1'); } catch(e){}
+  if (nueva){
+    var q = new URLSearchParams(location.search);
+    __nvTrack({ tipo: 'visita', ref: document.referrer || '', disp: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'celu' : 'compu', utm: [q.get('utm_source'), q.get('utm_campaign')].filter(Boolean).join(' / ') });
+  }
+  function snap(){ try { return carrito.map(function(it){ return { n: it.nombre, v: it.variante, q: it.cantidad, p: it.precio }; }); } catch(e){ return []; } }
+  var ultimo = JSON.stringify(snap()), timer = null;
+  setInterval(function(){
+    var x = JSON.stringify(snap()); if (x === ultimo) return; ultimo = x; clearTimeout(timer);
+    timer = setTimeout(function(){ var t = 0; try { t = totalPrecio(); } catch(e){} __nvTrack({ tipo: 'carrito', items: JSON.parse(x), total: t }); }, 3000);
+  }, 1500);
+  function val(a, b){ var el = document.getElementById(a), e2 = document.getElementById(b); return ((el && el.value) || (e2 && e2.value) || '').trim(); }
+  document.addEventListener('change', function(ev){
+    var id = ev.target && ev.target.id; if (!/^[fc]-(nombre|mail|tel)$/.test(id || '')) return;
+    __nvTrack({ tipo: 'datos', nombre: val('f-nombre', 'c-nombre'), mail: val('f-mail', 'c-mail'), tel: val('f-tel', 'c-tel') });
+  }, true);
+  function esc(t){ return String(t || '').replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  window.nvPedidoListo = function(nombre, mail, tel, texto, msg){
+    var items = snap(), total = 0; try { total = totalPrecio(); } catch(e){}
+    try { cerrarFormulario(); } catch(e){}
+    var box = document.createElement('div'); box.id = 'nvOk';
+    box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">…</div><h3>Enviando tu pedido…</h3><p>Un segundo.</p></div>';
+    document.body.appendChild(box);
+    var pid = '';
+    function abrirWA(){ window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(msg), '_blank'); if (pid) __nvTrack({ tipo: 'wa', pid: pid }); }
+    __nvTrack({ tipo: 'pedido', nombre: nombre, mail: mail, tel: tel, items: items, total: total, texto: texto }, true).then(function(r){
+      var ok = r && r.ok; pid = (r && r.pid) || '';
+      if (ok){
+        try { carrito = []; actualizarCarrito(); } catch(e){}
+        box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">✓</div><h3>¡Recibimos tu pedido!</h3><p>Gracias, ' + esc(String(nombre).split(' ')[0]) + '. Ya nos llegó: te escribimos a la brevedad para confirmar stock, precio final y envío.</p><button class="nvok-wa">También enviarlo por WhatsApp</button><button class="nvok-x">Seguir mirando el catálogo</button></div>';
+      } else {
+        box.className = 'err';
+        box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">!</div><h3>No pudimos guardar el pedido</h3><p>Mandanoslo por WhatsApp así no se pierde.</p><button class="nvok-wa">Enviar por WhatsApp</button><button class="nvok-x">Volver</button></div>';
+      }
+      box.querySelector('.nvok-wa').onclick = function(){ abrirWA(); };
+      box.querySelector('.nvok-x').onclick = function(){ box.remove(); };
+    });
+  };
+})();
 </script>
 </body>
 </html>
