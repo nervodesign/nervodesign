@@ -1461,13 +1461,17 @@ function nombreArchivoBase(p, varSel) {
 }
 
 // Devuelve la URL de la foto principal correspondiente
+function galeriaTab(p) { return p && p._tab && Array.isArray(p._tab.galeria) ? p._tab.galeria.filter(g => g && g.t !== 'vid' && g.u) : []; }
 function fotoURL(p, varSel) {
+  const G = galeriaTab(p);
+  if (G.length && (!(sel[p.id] > 0) || !FOTOS[p.id])) return G[0].u;
   const archivo = nombreArchivoBase(p, varSel);
   return archivo ? `${CDN}/${archivo}.webp` : null;
 }
 
 // Devuelve hasta 5 URLs de fotos extra para la galeria del panel Info (nombre_2.png, nombre_3.png)
 function fotosGaleriaExtra(p, varSel) {
+  if (galeriaTab(p).length) return [];
   const archivo = nombreArchivoBase(p, varSel);
   if(!archivo) return [];
   return [1,2,3,4,5].map(n => `${CDN}/${archivo}${n}.webp`);
@@ -2075,7 +2079,7 @@ function fichaCuerpoTab(p, f, fotoPrincipal, galeriaExtra) {
   const filas = Array.isArray(T.ficha) && T.ficha.length ? T.ficha : null;
   const ESP = '<div class="ficha-seccion-titulo">Especificaciones</div>';
   const CO = fichaColores(p);
-  if (!gal && !filas && !T.desc && !(T.dest && T.dest.length) && !T.estado) return ORIG.split(ESP)[0] + CO + ESP + ORIG.split(ESP)[1];
+  if (!gal && !filas && !T.desc && !(T.dest && T.dest.length) && !T.estado && !(T.cantDesc && T.cantDesc.pct)) return ORIG.split(ESP)[0] + CO + ESP + ORIG.split(ESP)[1];
   let h = '';
   if (gal) {
     const first = gal[0];
@@ -2086,6 +2090,7 @@ function fichaCuerpoTab(p, f, fotoPrincipal, galeriaExtra) {
   }
   const EST = { pre: '⏳ Preventa', ped: '🧶 A pedido', ago: '✕ Agotado' };
   if (EST[T.estado]) h += '<div class="ficha-tab-estado">' + EST[T.estado] + (T.estadoNota ? ' · ' + e(T.estadoNota) : '') + '</div>';
+  if (T.cantDesc && T.cantDesc.pct && T.cantDesc.q) h += '<div class="ficha-tab-estado">📦 ' + Number(T.cantDesc.pct) + '% OFF llevando ' + Number(T.cantDesc.q) + ' o más</div>';
   if (T.dest && T.dest.length) h += '<div class="ficha-tab-dest">' + T.dest.map(d => '<span>' + e(d) + '</span>').join('') + '</div>';
   h += CO;
   if (T.desc) h += '<div class="ficha-tab-desc">' + e(T.desc).replace(/\n/g, '<br>') + '</div>';
@@ -2354,7 +2359,7 @@ async function catalogoTablero() {
     const KK = ['id','nombre','bajada','desc','precio','original','nota','foto','small','items'];
     return {
       conf: Object.keys(j.c || {}).map(k => ({ clave: k, valor: String(j.c[k] == null ? '' : j.c[k]).trim() })),
-      prods: j.p.map(o => { const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; r._x = { ficha: o.ficha, desc: o.desc, dest: o.dest, galeria: o.galeria, estado: o.estado, estadoNota: o.estadoNota }; return r; }),
+      prods: j.p.map(o => { const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; r._x = { ficha: o.ficha, desc: o.desc, dest: o.dest, galeria: o.galeria, estado: o.estado, estadoNota: o.estadoNota, cantDesc: o.cantDesc }; return r; }),
       combos: (j.k || []).map(o => filaTablero(o, KK))
     };
   } catch(e) { console.warn('Catálogo del tablero no cargó, uso el Sheet:', e); return null; }
