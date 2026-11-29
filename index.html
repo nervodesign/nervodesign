@@ -2075,7 +2075,8 @@ function fichaCuerpoTab(p, f, fotoPrincipal, galeriaExtra) {
     </div>
 
 `;
-  const gal = Array.isArray(T.galeria) && T.galeria.length ? T.galeria : null;
+  let gal = Array.isArray(T.galeria) && T.galeria.length ? T.galeria : null;
+  if (gal && p.variantes && p.variantes.length > 1 && FOTOS[p.id]) { const ar = nombreArchivoBase(p, p.variantes[sel[p.id] || 0]); if (ar) { const u = 'https://nervomayorista.com/' + ar + '.webp'; const ix = gal.findIndex(g => g.u === u); if (ix > 0) gal = [gal[ix]].concat(gal.filter((g, k) => k !== ix)); } }
   const filas = Array.isArray(T.ficha) && T.ficha.length ? T.ficha : null;
   const ESP = '<div class="ficha-seccion-titulo">Especificaciones</div>';
   const CO = fichaColores(p);
