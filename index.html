@@ -2016,26 +2016,23 @@ function verFotoFicha(imgEl) {
   imgEl.classList.add('activa');
 }
 
-function abrirFicha(pid) {
-  let p = null;
-  for(const cat of Object.keys(PRODUCTOS)) {
-    p = PRODUCTOS[cat].find(x => x.id === pid);
-    if(p) break;
-  }
-  if(!p || !p.ficha) return;
-  const f = p.ficha;
 
-  const vi = sel[p.id] || 0;
-  const varSel = p.variantes.length ? p.variantes[vi] : null;
-  const fotoPrincipal = fotoURL(p, varSel);
-  const galeriaExtra = fotosGaleriaExtra(p, varSel);
-
-  const precio = p.precio;
-  const pvp = f.pvp;
-  const margen = pvp ? Math.round(((pvp - precio) / pvp) * 100) : null;
-
-  document.getElementById('ficha-nombre').textContent = p.nombre;
-  document.getElementById('ficha-body').innerHTML = `
+// Ficha: usa lo cargado en el Tablero (fotos, estado, destacados, descripción, ficha técnica); si no hay, lo de siempre
+(function(){ var st = document.createElement('style'); st.textContent = '.ficha-tab-estado{display:inline-block;font-size:11px;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:var(--lino);color:var(--chocolate);margin:12px 0 4px}.ficha-tab-dest{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.ficha-tab-dest span{font-size:11px;padding:4px 10px;border:1px solid rgba(184,147,90,.35);border-radius:999px;color:var(--chocolate)}.ficha-tab-desc{font-size:12px;line-height:1.7;color:var(--chocolate);margin:12px 0 4px}video.ficha-foto-grande{object-fit:cover}'; document.head.appendChild(st); })();
+function nvEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function verMediaFicha(el) {
+  const g = document.getElementById('ficha-foto-grande'); if (!g) return;
+  const vid = el.tagName === 'VIDEO';
+  const n = document.createElement(vid ? 'video' : 'img');
+  n.className = 'ficha-foto-grande'; n.id = 'ficha-foto-grande'; n.src = el.src;
+  if (vid) { n.autoplay = true; n.muted = true; n.loop = true; n.playsInline = true; n.controls = true; }
+  g.replaceWith(n);
+  el.parentElement.querySelectorAll('.ficha-thumb').forEach(t => t.classList.remove('activa')); el.classList.add('activa');
+}
+function fichaCuerpoTab(p, f, fotoPrincipal, galeriaExtra) {
+  const T = p._tab || {}, e = nvEsc;
+  const precio = p.precio, pvp = f.pvp, margen = pvp ? Math.round(((pvp - precio) / pvp) * 100) : null;
+  const ORIG = `
     ${fotoPrincipal ? `
     <div class="ficha-galeria">
       <img class="ficha-foto-grande" id="ficha-foto-grande" src="${fotoPrincipal}" onerror="this.style.display='none'">
@@ -2058,6 +2055,56 @@ function abrirFicha(pid) {
       <span style="color:var(--dorado);">✦</span> Embalaje sin costo — pluribol, cartón corrugado y film de protección${f.embalaje?` + ${f.embalaje}`:''}
     </div>
 
+`;
+  const gal = Array.isArray(T.galeria) && T.galeria.length ? T.galeria : null;
+  const filas = Array.isArray(T.ficha) && T.ficha.length ? T.ficha : null;
+  if (!gal && !filas && !T.desc && !(T.dest && T.dest.length) && !T.estado) return ORIG;
+  let h = '';
+  if (gal) {
+    const first = gal[0];
+    h += '<div class="ficha-galeria">' + (first.t === 'vid' ? '<video class="ficha-foto-grande" id="ficha-foto-grande" src="' + e(first.u) + '" autoplay muted loop playsinline controls></video>' : '<img class="ficha-foto-grande" id="ficha-foto-grande" src="' + e(first.u) + '" onerror="this.style.display=\'none\'">') +
+      '<div class="ficha-thumbs">' + gal.map((g, i) => g.t === 'vid' ? '<video class="ficha-thumb' + (i ? '' : ' activa') + '" src="' + e(g.u) + '" muted playsinline preload="metadata" onclick="verMediaFicha(this)"></video>' : '<img class="ficha-thumb' + (i ? '' : ' activa') + '" src="' + e(g.u) + '" onclick="verMediaFicha(this)" onerror="this.style.display=\'none\'">').join('') + '</div></div>';
+  } else {
+    h += ORIG.split('<div class="ficha-seccion-titulo">Especificaciones</div>')[0];
+  }
+  const EST = { pre: '⏳ Preventa', ped: '🧶 A pedido', ago: '✕ Agotado' };
+  if (EST[T.estado]) h += '<div class="ficha-tab-estado">' + EST[T.estado] + (T.estadoNota ? ' · ' + e(T.estadoNota) : '') + '</div>';
+  if (T.dest && T.dest.length) h += '<div class="ficha-tab-dest">' + T.dest.map(d => '<span>' + e(d) + '</span>').join('') + '</div>';
+  if (T.desc) h += '<div class="ficha-tab-desc">' + e(T.desc).replace(/\n/g, '<br>') + '</div>';
+  if (filas) h += '<div class="ficha-seccion-titulo">Especificaciones</div>' + filas.filter(r => r && (r[0] || r[1])).map(r => '<div class="ficha-row"><span class="ficha-row-label">' + e(r[0]) + '</span><span class="ficha-row-value">' + e(r[1]) + '</span></div>').join('');
+  else h += '<div class="ficha-seccion-titulo">Especificaciones</div>' + ORIG.split('<div class="ficha-seccion-titulo">Especificaciones</div>')[1];
+  return h;
+}
+// Vista previa desde el Tablero (nervomayorista.com/?preview=1): muestra el producto como está quedando, sin guardar
+if (/[?&]preview=1/.test(location.search)) {
+  window.addEventListener('message', async function(ev) {
+    const d = ev.data || {}; if (!d.nvPrev || !d.nvPrev.id) return;
+    window.__nvPrev = d.nvPrev;
+    try { await cargarDesdeSheets(); abrirFicha(d.nvPrev.id); } catch(e) { console.warn(e); }
+  });
+}
+
+function abrirFicha(pid) {
+  let p = null;
+  for(const cat of Object.keys(PRODUCTOS)) {
+    p = PRODUCTOS[cat].find(x => x.id === pid);
+    if(p) break;
+  }
+  if(!p || !p.ficha) return;
+  const f = p.ficha;
+
+  const vi = sel[p.id] || 0;
+  const varSel = p.variantes.length ? p.variantes[vi] : null;
+  const fotoPrincipal = fotoURL(p, varSel);
+  const galeriaExtra = fotosGaleriaExtra(p, varSel);
+
+  const precio = p.precio;
+  const pvp = f.pvp;
+  const margen = pvp ? Math.round(((pvp - precio) / pvp) * 100) : null;
+
+  document.getElementById('ficha-nombre').textContent = p.nombre;
+  document.getElementById('ficha-body').innerHTML = `
+    ${fichaCuerpoTab(p, f, fotoPrincipal, galeriaExtra)}
     ${(p.usos || f.usos) ? `
     <div class="ficha-seccion-titulo">Usos sugeridos</div>
     <div style="font-size:11px;color:var(--gris);line-height:1.8;">${p.usos || f.usos}</div>` : ''}
@@ -2283,12 +2330,13 @@ async function catalogoTablero() {
     const res = await fetch(CATALOGO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'catalogo' }) });
     const j = await res.json();
     if (!j || !j.ok || !Array.isArray(j.p) || !j.p.length) return null;
+    if (window.__nvPrev && window.__nvPrev.id) { const i = j.p.findIndex(x => x.id === window.__nvPrev.id); if (i >= 0) j.p[i] = window.__nvPrev; else j.p.push(window.__nvPrev); }
     const hoy = new Date().toISOString().slice(0, 10);
     const PK = ['id','nombre','categoria','precio','medida','medidas_precio','material','variantes','badge','stock','activo','foto','pvp','descuento','usos','stock_variantes'];
     const KK = ['id','nombre','bajada','desc','precio','original','nota','foto','small','items'];
     return {
       conf: Object.keys(j.c || {}).map(k => ({ clave: k, valor: String(j.c[k] == null ? '' : j.c[k]).trim() })),
-      prods: j.p.map(o => { const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; return r; }),
+      prods: j.p.map(o => { const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; r._x = { ficha: o.ficha, desc: o.desc, dest: o.dest, galeria: o.galeria, estado: o.estado, estadoNota: o.estadoNota }; return r; }),
       combos: (j.k || []).map(o => filaTablero(o, KK))
     };
   } catch(e) { console.warn('Catálogo del tablero no cargó, uso el Sheet:', e); return null; }
@@ -2375,6 +2423,7 @@ async function cargarDesdeSheets() {
         variantes: variantes,
         ficha:     mkFicha(mat, origen, parseInt(r.pvp)||null, null, mat.includes('Rattan') ? 'Caja' : null),
         _cat:      cat,
+        _tab:      r._x || null,
       };
       cats[cat].push(p);
     });
@@ -2681,6 +2730,7 @@ cargarDesdeSheets();
   var vid = '';
   try { vid = localStorage.getItem('nvVid') || ''; if (!vid){ vid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('nvVid', vid); } } catch(e){ vid = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   window.__nvTrack = function(o, keep){
+    if (/[?&]preview=1/.test(location.search)) return Promise.resolve({});
     o.vid = vid;
     try { return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), keepalive: !!keep }).then(function(r){ return r.json(); }).catch(function(){ return {}; }); }
     catch(e){ return Promise.resolve({}); }
