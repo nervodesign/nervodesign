@@ -2271,12 +2271,34 @@ function variantesDesdeSheet(varStr, material) {
   });
 }
 
+// Catálogo: se edita desde el Tablero Nervo (Mayoristas → Catálogo web). El Sheet queda solo de respaldo.
+const CATALOGO_FN = 'https://ymraduqedgmvstmlqevx.supabase.co/functions/v1/mayorista';
+function filaTablero(o, keys) {
+  const r = {};
+  keys.forEach(k => r[k] = String(o[k] == null ? '' : o[k]).trim());
+  return r;
+}
+async function catalogoTablero() {
+  try {
+    const res = await fetch(CATALOGO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'catalogo' }) });
+    const j = await res.json();
+    if (!j || !j.ok || !Array.isArray(j.p) || !j.p.length) return null;
+    const hoy = new Date().toISOString().slice(0, 10);
+    const PK = ['id','nombre','categoria','precio','medida','medidas_precio','material','variantes','badge','stock','activo','foto','pvp','descuento','usos','stock_variantes'];
+    const KK = ['id','nombre','bajada','desc','precio','original','nota','foto','small','items'];
+    return {
+      conf: Object.keys(j.c || {}).map(k => ({ clave: k, valor: String(j.c[k] == null ? '' : j.c[k]).trim() })),
+      prods: j.p.map(o => { const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; return r; }),
+      combos: (j.k || []).map(o => filaTablero(o, KK))
+    };
+  } catch(e) { console.warn('Catálogo del tablero no cargó, uso el Sheet:', e); return null; }
+}
+
 async function cargarDesdeSheets() {
+  const TAB = await catalogoTablero();
   // Cargar config (anuncio)
   try {
-    const resConf = await fetch(CONFIG_CSV);
-    const textConf = await resConf.text();
-    const confRows = parseCSV(textConf);
+    const confRows = TAB ? TAB.conf : parseCSV(await (await fetch(CONFIG_CSV)).text());
     const anuncio = confRows.find(r => r.clave === 'anuncio');
     if(anuncio && anuncio.valor && anuncio.valor.trim()) {
       document.getElementById('texto-anuncio').textContent = anuncio.valor.trim();
@@ -2285,9 +2307,7 @@ async function cargarDesdeSheets() {
   } catch(e) { console.warn('Config no cargó:', e); }
 
   try {
-    const res = await fetch(SHEET_CSV);
-    const text = await res.text();
-    const rows = parseCSV(text);
+    const rows = TAB ? TAB.prods : parseCSV(await (await fetch(SHEET_CSV)).text());
 
     // Resetear productos
     const cats = { colgantes:[], veladores:[], pie:[], apliques:[] };
@@ -2371,9 +2391,7 @@ async function cargarDesdeSheets() {
 
   // Cargar combos desde Sheet
   try {
-    const resC = await fetch(COMBOS_CSV);
-    const textC = await resC.text();
-    const combosRows = parseCSV(textC);
+    const combosRows = TAB ? TAB.combos : parseCSV(await (await fetch(COMBOS_CSV)).text());
     if(combosRows.length > 0) {
       COMBOS.length = 0; // limpiar array
       combosRows.forEach(r => {
