@@ -2954,7 +2954,7 @@ cargarDesdeSheets();
     '.nvs-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:12px 16px}@media(min-width:900px){.nvs-grid{grid-template-columns:repeat(4,1fr)}}' +
     '.nvc .im{aspect-ratio:4/5;border-radius:14px;background:var(--lino) center/cover;position:relative;cursor:pointer}' +
     '.nvc .tg{position:absolute;top:9px;left:9px;background:#fff;font-size:10.5px;font-weight:600;letter-spacing:.06em;padding:4px 9px;border-radius:99px;color:var(--chocolate)}.nvc .tg.n{background:var(--dorado);color:#fff}' +
-    '.nvc b{display:block;font-size:14.5px;font-weight:500;margin-top:8px;line-height:1.2;color:var(--chocolate);cursor:pointer}' +
+    '.nvc b{display:block;font-size:12.5px;font-weight:500;margin-top:8px;line-height:1.25;color:var(--chocolate);cursor:pointer;text-transform:uppercase;letter-spacing:.06em}' +
     '.nvc .pr{font-size:15px;font-weight:600;margin-top:3px;color:var(--chocolate)}.nvc .pr small,.nvf .pr small{font-size:12px;color:var(--gris);font-weight:400}' +
     '.nvbt{display:flex;gap:6px;margin-top:8px}.nvbt button{flex:1;border-radius:10px;font:inherit;font-size:13px;font-weight:500;padding:9px 0;cursor:pointer}' +
     '.nvvm{border:1.5px solid var(--chocolate);background:#fff;color:var(--chocolate)}.nvag{border:1.5px solid var(--chocolate);background:var(--chocolate);color:#fff}.nvag[disabled]{opacity:.4}' +
@@ -3259,7 +3259,7 @@ cargarDesdeSheets();
   if (window.__nvSelWeb) return; window.__nvSelWeb = 1;
   var q = new URLSearchParams(location.search), ids = (q.get('sel') || '').split(/[,.~]/).map(function(x){ return x.trim(); }).filter(Boolean), MM = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], TM = { n: 'Llegaron nuevas unidades', v: 'Lo más vendido de ' + MM[new Date().getMonth()], d: 'Novedades', l: 'Elegidos para vos' }, tit = (q.get('t') || TM[q.get('m')] || 'Elegidos para vos').slice(0, 80);
   if (!ids.length) return;
-  var st = document.createElement('style'); st.textContent = '.nvsel-h{background:#FBF3F6;border-radius:16px;padding:14px 16px!important;margin-top:8px}.nvsel-h p{color:#8E3C5E!important}';
+  var st = document.createElement('style'); st.textContent = '.nvsel-h{margin-top:0}';
   document.head.appendChild(st);
   function eh(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function prod(id){ for (var c in PRODUCTOS){ var p = (PRODUCTOS[c] || []).find(function(x){ return x.id === id; }); if (p) return p; } return null; }
