@@ -3257,7 +3257,7 @@ cargarDesdeSheets();
 /* ===== WEB: link de selección (?sel=id1,id2&t=Título) → esas lámparas arriba de todo en Destacados ===== */
 (function(){
   if (window.__nvSelWeb) return; window.__nvSelWeb = 1;
-  var q = new URLSearchParams(location.search), ids = (q.get('sel') || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean), tit = (q.get('t') || 'Elegidos para vos').slice(0, 80);
+  var q = new URLSearchParams(location.search), ids = (q.get('sel') || '').split(/[,.~]/).map(function(x){ return x.trim(); }).filter(Boolean), MM = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], TM = { n: 'Llegaron nuevas unidades', v: 'Lo más vendido de ' + MM[new Date().getMonth()], d: 'Novedades', l: 'Elegidos para vos' }, tit = (q.get('t') || TM[q.get('m')] || 'Elegidos para vos').slice(0, 80);
   if (!ids.length) return;
   var st = document.createElement('style'); st.textContent = '.nvsel-h{background:#FBF3F6;border-radius:16px;padding:14px 16px!important;margin-top:8px}.nvsel-h p{color:#8E3C5E!important}';
   document.head.appendChild(st);
@@ -3275,7 +3275,7 @@ cargarDesdeSheets();
     var d = document.getElementById('nvDest'); if (!d || d.querySelector('.nvsel-h')) return;
     var ps = ids.map(prod).filter(Boolean); if (!ps.length) return;
     var w = document.createElement('div'); w.className = 'nvsel';
-    w.innerHTML = '<div class="nvs nvsel-h"><h3>' + eh(tit) + '</h3><p>Una selección que armamos para vos</p></div><div class="nvs-carr">' + ps.map(tarjeta).join('') + '</div>';
+    w.innerHTML = '<div class="nvs nvsel-h"><h3>' + eh(tit) + '</h3><p>Una selección que armamos para vos</p></div><div class="nvs-grid">' + ps.map(tarjeta).join('') + '</div>';
     d.insertBefore(w, d.firstChild);
   }
   var n = 0;
