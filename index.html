@@ -3242,7 +3242,7 @@ cargarDesdeSheets();
 (function(){
   if (window.__nvComboCollage) return;
   var st = document.createElement('style');
-  st.textContent = '.nvcg{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:100%;height:100%;background:var(--lino)}.nvcg i{background:var(--lino) center/cover}.nvcq{position:absolute;top:10px;right:10px;background:var(--chocolate);color:#fff;border-radius:99px;font-size:13px;font-weight:600;font-style:normal;padding:4px 10px;line-height:1.2}';
+  st.textContent = '.nvcg{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:100%;height:100%;background:var(--lino)}.nvcg i{background:var(--lino) center/cover}.nvcq{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);color:var(--chocolate);border-radius:99px;font-size:11.5px;font-weight:600;font-style:normal;padding:2px 8px;line-height:1.3}';
   document.head.appendChild(st);
   function prod(id){ for (var c in PRODUCTOS){ var p = (PRODUCTOS[c] || []).find(function(x){ return x.id === id; }); if (p) return p; } return null; }
   window.__nvComboCollage = function(c){
