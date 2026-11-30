@@ -3181,5 +3181,21 @@ cargarDesdeSheets();
   var n = 0; (function esperar(){ var d = document.getElementById('nvDest'); if (!d){ if (n++ < 60) setTimeout(esperar, 250); return; } todas(); new MutationObserver(todas).observe(d, { childList: true, subtree: true }); })();
 })();
 </script>
+<script>
+/* ===== WEB: cuenta cuántas veces abren la página de cada producto (para el tablero) ===== */
+(function(){
+  if (window.__nvVistaTrack) return; window.__nvVistaTrack = 1;
+  if (/[?&]preview=1/.test(location.search)) return;
+  var URLV = 'https://ymraduqedgmvstmlqevx.supabase.co/functions/v1/mayvistas', ult = {};
+  function contar(pid){
+    pid = String(pid || ''); if (!pid) return;
+    var k = 'nvV_' + pid; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch(e){ if (ult[pid]) return; ult[pid] = 1; }
+    try { fetch(URLV, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid: pid }), keepalive: true }).catch(function(){}); } catch(e){}
+  }
+  var orig = abrirFicha;
+  abrirFicha = function(pid){ contar(pid); return orig.apply(this, arguments); };
+  try { var q = new URLSearchParams(location.search).get('p'); if (q) setTimeout(function(){ contar(q); }, 1500); } catch(e){}
+})();
+</script>
 </body>
 </html>
