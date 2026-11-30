@@ -3253,5 +3253,39 @@ cargarDesdeSheets();
   };
 })();
 </script>
+<script>
+/* ===== WEB: link de selección (?sel=id1,id2&t=Título) → esas lámparas arriba de todo en Destacados ===== */
+(function(){
+  if (window.__nvSelWeb) return; window.__nvSelWeb = 1;
+  var q = new URLSearchParams(location.search), ids = (q.get('sel') || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean), tit = (q.get('t') || 'Elegidos para vos').slice(0, 80);
+  if (!ids.length) return;
+  var st = document.createElement('style'); st.textContent = '.nvsel-h{background:#FBF3F6;border-radius:16px;padding:14px 16px!important;margin-top:8px}.nvsel-h p{color:#8E3C5E!important}';
+  document.head.appendChild(st);
+  function eh(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function prod(id){ for (var c in PRODUCTOS){ var p = (PRODUCTOS[c] || []).find(function(x){ return x.id === id; }); if (p) return p; } return null; }
+  function qty(pid){ try { return carrito.filter(function(x){ return x.key.indexOf(pid + '-') === 0; }).reduce(function(a, x){ return a + x.cantidad; }, 0); } catch(e){ return 0; } }
+  function precioTxt(p){ var ms = getMedidasDelProducto(p); if (ms && ms.length > 1){ var v = ms.filter(function(m){ return m.stock !== false; }).map(function(m){ return Number(m.p) || 0; }).filter(Boolean); if (v.length) return '<small>desde</small> ' + fmt(Math.min.apply(null, v)); } return fmt(getPrecio(p)); }
+  function tarjeta(p){
+    var f = ''; try { f = fotoURL(p, p.variantes && p.variantes.length ? p.variantes[sel[p.id] || 0] : null) || ''; } catch(e){}
+    var q = qty(p.id), no = p.stock === 'NO';
+    return '<div class="nvc" data-pid="' + eh(p.id) + '"><div class="im" data-ver="' + eh(p.id) + '" style="background-image:url(\'' + eh(f) + '\')"></div><b data-ver="' + eh(p.id) + '">' + eh(p.nombre) + '</b><div class="pr">' + precioTxt(p) + '</div>' +
+      '<div class="nvbt"><button type="button" class="nvvm" data-ver="' + eh(p.id) + '">Ver más</button><button type="button" class="nvag" data-ag="' + eh(p.id) + '"' + (no ? ' disabled' : '') + '>' + (no ? 'Sin stock' : q ? '✓ ' + q + ' en pedido' : '+ Agregar') + '</button></div></div>';
+  }
+  function poner(){
+    var d = document.getElementById('nvDest'); if (!d || d.querySelector('.nvsel-h')) return;
+    var ps = ids.map(prod).filter(Boolean); if (!ps.length) return;
+    var w = document.createElement('div'); w.className = 'nvsel';
+    w.innerHTML = '<div class="nvs nvsel-h"><h3>' + eh(tit) + '</h3><p>Una selección que armamos para vos</p></div><div class="nvs-carr">' + ps.map(tarjeta).join('') + '</div>';
+    d.insertBefore(w, d.firstChild);
+  }
+  var n = 0;
+  (function esperar(){
+    var d = document.getElementById('nvDest'), ok = false; try { ok = d && Object.keys(PRODUCTOS).some(function(c){ return (PRODUCTOS[c] || []).length; }); } catch(e){}
+    if (!ok){ if (n++ < 80) setTimeout(esperar, 250); return; }
+    try { var b = document.querySelector('#nvVis button[data-v="dest"]'); if (b && !b.classList.contains('on') && b.getAttribute('aria-pressed') !== 'true') b.click(); } catch(e){}
+    poner(); new MutationObserver(poner).observe(d, { childList: true });
+  })();
+})();
+</script>
 </body>
 </html>
