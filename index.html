@@ -3134,6 +3134,7 @@ cargarDesdeSheets();
     '.nvc .nvmd button{border:1px solid var(--arena);background:#fff;border-radius:99px;padding:3px 9px;font:inherit;font-size:11.5px;color:var(--chocolate);cursor:pointer}' +
     '.nvc .nvmd button.on{background:var(--chocolate);border-color:var(--chocolate);color:#fff}' +
     '.nvc .nvmd button.no{opacity:.4;text-decoration:line-through;cursor:not-allowed}' +
+    '.nvc .nvmd span.fija{border:1px solid var(--arena);background:#fff;border-radius:99px;padding:3px 9px;font-size:11.5px;color:var(--chocolate)}' +
     '.nvc .nvvn{font-size:11.5px;color:var(--gris);margin-top:4px;min-height:14px}';
   document.head.appendChild(st);
   var TOCADA = {};
@@ -3152,7 +3153,7 @@ cargarDesdeSheets();
     if (ms && ms.length > 1){
       var mi = selMedida[p.id] || 0;
       h += '<div class="nvmd">' + ms.map(function(m, i){ return '<button type="button" data-mi="' + i + '" class="' + (TOCADA[p.id] && i === mi ? 'on' : '') + (m.stock === false ? ' no' : '') + '">' + eh(m.m) + '</button>'; }).join('') + '</div>';
-    }
+    } else { var m1 = (ms && ms.length === 1) ? ms[0].m : (p.medida || ''); if (m1) h += '<div class="nvmd"><span class="fija">' + eh(m1) + '</span></div>'; }
     if (!h) return;
     var pr = card.querySelector('.pr'); if (!pr) return;
     var box = document.createElement('div'); box.className = 'nvopc'; box.innerHTML = h;
