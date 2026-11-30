@@ -2904,6 +2904,17 @@ cargarDesdeSheets();
   window.nvVerPedido = function(){ cerrarPagina(); if (history.state && history.state.nvp){ try { history.replaceState(null, '', location.pathname); } catch(e){} } toggleCarrito(); };
   window.fichaAgregar = function(pid){ window.nvSumar(pid); };
 
+  /* tocar la foto o el nombre de un producto abre su página (los botones siguen igual) */
+  document.addEventListener('click', function(e){
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('button,[onclick],a,input,select,textarea,.qty-ctrl,#fichaPanel,#nvBar,.c-panel,#cPanel')) return;
+    var n = t, img = null;
+    for (var k = 0; n && k < 7; k++, n = n.parentElement){ if (n.id && n.id.indexOf('img-') === 0){ img = n; break; } var f = n.querySelector && n.querySelector('[id^="img-"]'); if (f && /card/.test(n.className || '')){ img = f; break; } }
+    if (!img) return; var pid = img.id.slice(4), p = prod(pid); if (!p || !p.ficha) return;
+    e.preventDefault(); abrirFicha(pid);
+  });
+  var st2 = document.createElement('style'); st2.textContent = '[id^="img-"]{cursor:pointer}.card-nombre-compact,.card-full-nombre{cursor:pointer}'; document.head.appendChild(st2);
+
   /* si entran con el link de un producto (?p=carmina), se abre su página cuando cargó el catálogo */
   var q = new URLSearchParams(location.search).get('p');
   if (q){
