@@ -3072,5 +3072,28 @@ cargarDesdeSheets();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', franja); else franja();
 })();
 </script>
+<script>
+/* ===== WEB NUEVA: encabezado más compacto en compu (las 3 vistas van en la fila del buscador) ===== */
+(function(){
+  if (window.__nvEnc) return; window.__nvEnc = 1;
+  var st = document.createElement('style');
+  st.textContent = '@media (min-width:900px){' +
+    '.busqueda-fila{display:flex!important;align-items:center!important;gap:14px!important}' +
+    '.busqueda-fila #nvVis{margin:0 auto!important;flex:0 1 420px;padding:3px!important}' +
+    '.busqueda-fila #nvVis button{padding:7px 10px!important;font-size:13px!important}' +
+    '.categorias-nav{padding-top:4px!important;padding-bottom:4px!important}}';
+  document.head.appendChild(st);
+  var mq = window.matchMedia('(min-width:900px)'), marca = null;
+  function ubicar(){
+    var f = document.querySelector('.busqueda-fila'), v = document.getElementById('nvVis'), sb = document.getElementById('sortBar');
+    if (!f || !v || !sb) return false;
+    if (mq.matches){ if (v.parentElement !== f){ marca = document.createComment('nvVis'); v.parentElement.insertBefore(marca, v); f.insertBefore(v, sb); } }
+    else if (v.parentElement === f && marca && marca.parentNode){ marca.parentNode.insertBefore(v, marca); marca.remove(); marca = null; }
+    return true;
+  }
+  var n = 0; (function intento(){ if (!ubicar() && n++ < 40) setTimeout(intento, 250); })();
+  if (mq.addEventListener) mq.addEventListener('change', ubicar); else if (mq.addListener) mq.addListener(ubicar);
+})();
+</script>
 </body>
 </html>
