@@ -3049,5 +3049,28 @@ cargarDesdeSheets();
   }, 250);
 })();
 </script>
+<script>
+/* ===== WEB NUEVA: sin portada grande, toda la info en la franja de arriba y botones "Agregar" que laten suave ===== */
+(function(){
+  if (window.__nvSuave) return; window.__nvSuave = 1;
+  var st = document.createElement('style');
+  st.textContent =
+    '.portada,.info-linea{display:none!important}' +
+    '@keyframes nvLate{0%,100%{box-shadow:0 0 0 0 rgba(164,120,100,0)}50%{box-shadow:0 0 0 5px rgba(164,120,100,.22)}}' +
+    '.nvag,.btn-agregar-compact,.btn-agregar-full,.btn-combo,#nvBar .nv-add{animation:nvLate 2.6s ease-in-out infinite;transition:transform .2s ease,filter .2s ease}' +
+    '.nvag:hover,.btn-agregar-compact:hover,.btn-agregar-full:hover,.btn-combo:hover,#nvBar .nv-add:hover{transform:translateY(-1px);filter:brightness(1.08)}' +
+    '#nvBar .nv-add:disabled{animation:none}' +
+    '@media (prefers-reduced-motion:reduce){.nvag,.btn-agregar-compact,.btn-agregar-full,.btn-combo,#nvBar .nv-add{animation:none}}';
+  document.head.appendChild(st);
+  function franja(){
+    var t = document.querySelector('.strip-track'); if (!t) return;
+    var txt = ['Todos los colgantes incluyen kit eléctrico blanco o negro', 'Envíos a todo el país', 'Efectivo o transferencia', 'Mínimo 8 unidades, mix libre', 'Fabricantes desde hace + de 6 años'];
+    var mitad = txt.map(function(x){ return '<span class="strip-item">✦ ' + x + '</span>'; }).join('');
+    t.innerHTML = mitad + mitad;
+    t.style.animationDuration = '60s';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', franja); else franja();
+})();
+</script>
 </body>
 </html>
