@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /nueva.html
+Disallow: /index-anterior.html
+
+Sitemap: https://nervomayorista.com/sitemap.xml
