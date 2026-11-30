@@ -2800,7 +2800,7 @@ cargarDesdeSheets();
       var ok = r && r.ok; pid = (r && r.pid) || '';
       if (ok){
         try { carrito = []; actualizarCarrito(); } catch(e){}
-        box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">✓</div><h3>¡Recibimos tu pedido!</h3><p>Gracias, ' + esc(String(nombre).split(' ')[0]) + '. Ya nos llegó: te escribimos a la brevedad para confirmar stock, precio final y envío.</p><button class="nvok-wa">También enviarlo por WhatsApp</button><button class="nvok-x">Seguir mirando el catálogo</button></div>';
+        box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">✓</div><h3>¡Gracias por tu pedido!</h3><p>Gracias, ' + esc(String(nombre).split(' ')[0]) + '. Nos vamos a estar comunicando a la brevedad. Te mandamos el detalle del pedido a tu mail.</p><button class="nvok-wa">También enviarlo por WhatsApp</button><button class="nvok-x">Seguir mirando el catálogo</button></div>';
       } else {
         box.className = 'err';
         box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">!</div><h3>No pudimos guardar el pedido</h3><p>Mandanoslo por WhatsApp así no se pierde.</p><button class="nvok-wa">Enviar por WhatsApp</button><button class="nvok-x">Volver</button></div>';
@@ -3354,5 +3354,17 @@ cargarDesdeSheets();
 })();
 </script>
 <style id="nvGalMob">@media(max-width:899px){#fichaPanel.nv-pag #ficha-body .ficha-galeria{display:flex!important;flex-direction:row!important;gap:8px!important;width:auto!important;margin:0!important;padding:10px 16px 0!important;align-items:stretch!important;height:min(64vh,calc((100vw - 98px)*1.25))!important}#fichaPanel.nv-pag #ficha-body .ficha-galeria>.ficha-thumbs{order:1!important;flex:0 0 58px!important;display:flex!important;flex-direction:column!important;height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;gap:6px!important;scrollbar-width:none}#fichaPanel.nv-pag #ficha-body .ficha-galeria>.ficha-thumbs::-webkit-scrollbar{display:none}#fichaPanel.nv-pag #ficha-body .ficha-galeria>.ficha-foto-grande{order:2!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;margin:0!important}#fichaPanel.nv-pag #ficha-body .ficha-thumb{width:58px!important;height:58px!important;flex:none!important;border-radius:10px}}</style>
+<script>
+/* ===== WEB: al mandar el pedido, le llega al cliente el mail de gracias con el PDF ===== */
+(function(){
+  if (window.__nvMailPed || typeof window.__nvTrack !== 'function') return; window.__nvMailPed = 1;
+  var orig = window.__nvTrack;
+  window.__nvTrack = function(o, keep){
+    var pr = orig.apply(this, arguments);
+    try { if (o && o.tipo === 'pedido') pr.then(function(r){ if (r && r.ok && r.pid) fetch('https://ymraduqedgmvstmlqevx.supabase.co/functions/v1/maymail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid: r.pid }), keepalive: true }).catch(function(){}); }); } catch(e){}
+    return pr;
+  };
+})();
+</script>
 </body>
 </html>
