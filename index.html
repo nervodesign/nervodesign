@@ -3094,5 +3094,92 @@ cargarDesdeSheets();
   if (mq.addEventListener) mq.addEventListener('change', ubicar); else if (mq.addListener) mq.addListener(ubicar);
 })();
 </script>
+<script>
+/* ===== WEB: el carrito usa el MISMO precio que se ve en pantalla (antes tomaba una lista vieja de medidas) ===== */
+(function(){
+  if (window.__nvPrecioOk) return; window.__nvPrecioOk = 1;
+  getMedidasDelProducto = function(p){ if (!p) return null; if (Array.isArray(p.medidas_precio)) return p.medidas_precio.length ? p.medidas_precio : null; return MEDIDAS[p.id] || null; };
+  agregar = function(pid, cat){
+    var p = PRODUCTOS[cat].find(function(x){ return x.id === pid; }); if (!p) return;
+    var vi = sel[pid] ?? 0, v = p.variantes[vi] || '—', mi = selMedida[pid] ?? 0;
+    var ms = getMedidasDelProducto(p), medInfo = ms ? ms[mi] || ms[0] : null;
+    if (p.stock === 'NO') return;
+    if (medInfo && medInfo.stock === false) return;
+    var varActual = p.variantes[vi];
+    if (varActual && p.stock_variantes){ var abbr = VAR_ABBR[varActual] || varActual; if (p.stock_variantes[abbr] === 'NO') return; }
+    var precioFinal = medInfo ? Number(medInfo.p) || 0 : p.precio;
+    var varianteFull = [medInfo ? medInfo.m : '', p.variantes.length > 0 ? v : ''].filter(Boolean).join(' · ') || '—';
+    var key = pid + '-' + vi + '-' + mi, ex = carrito.find(function(x){ return x.key === key; });
+    if (ex) ex.cantidad++; else carrito.push({ key: key, nombre: p.nombre, variante: varianteFull, precio: precioFinal, cantidad: 1, foto: fotoURL(p, varActual) });
+    var qty = carrito.find(function(x){ return x.key === key; }).cantidad, btnEl = document.getElementById('ba-' + pid);
+    if (btnEl){
+      if (btnEl.tagName === 'BUTTON') btnEl.outerHTML = '<div class="qty-ctrl" id="ba-' + pid + '" data-cat="' + cat + '"><button class="qty-btn" onclick="restarCard(\'' + pid + '\')">−</button><div class="qty-num">' + qty + '</div><button class="qty-btn" onclick="agregarCard(\'' + pid + '\')">+</button></div>';
+      else { var numEl = btnEl.querySelector('.qty-num'); if (numEl) numEl.textContent = qty; }
+    }
+    actualizarCarrito();
+  };
+})();
+
+/* ===== WEB NUEVA: en las secciones, cada tarjeta muestra sus colores/materiales (botoncitos redondos) y sus medidas ===== */
+(function(){
+  if (window.__nvOpc) return; window.__nvOpc = 1;
+  var st = document.createElement('style');
+  st.textContent =
+    '.nvc .nvop{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 0}' +
+    '.nvc .nvop .sw{width:18px;height:18px;border-radius:50%;border:1.5px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:pointer;padding:0;transition:transform .12s}' +
+    '.nvc .nvop .sw:hover{transform:scale(1.15)}.nvc .nvop .sw.on{border-color:var(--chocolate);box-shadow:inset 0 0 0 2px #fff}' +
+    '.nvc .nvop .sw.no{opacity:.35;cursor:not-allowed}' +
+    '.nvc .nvop .mas{font-size:11px;color:var(--gris)}' +
+    '.nvc .nvmd{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}' +
+    '.nvc .nvmd button{border:1px solid var(--arena);background:#fff;border-radius:99px;padding:3px 9px;font:inherit;font-size:11.5px;color:var(--chocolate);cursor:pointer}' +
+    '.nvc .nvmd button.on{background:var(--chocolate);border-color:var(--chocolate);color:#fff}' +
+    '.nvc .nvmd button.no{opacity:.4;text-decoration:line-through;cursor:not-allowed}' +
+    '.nvc .nvvn{font-size:11.5px;color:var(--gris);margin-top:4px;min-height:14px}';
+  document.head.appendChild(st);
+  var TOCADA = {};
+  function prod(pid){ for (var c in PRODUCTOS){ var p = (PRODUCTOS[c] || []).find(function(x){ return x.id === pid; }); if (p) return p; } return null; }
+  function eh(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function sinStockVar(p, v){ try { var a = (typeof VAR_ABBR !== 'undefined' && VAR_ABBR[v]) || v; return !!(p.stock_variantes && p.stock_variantes[a] === 'NO'); } catch(e){ return false; } }
+  function decorar(card){
+    if (card.dataset.opc) return; card.dataset.opc = 1;
+    var p = prod(card.dataset.pid); if (!p) return;
+    var h = '', vs = p.variantes || [], vi = sel[p.id] || 0;
+    if (vs.length > 1){
+      h += '<div class="nvop">' + vs.slice(0, 8).map(function(v, i){ var c = (typeof C !== 'undefined' && C[v]) || '#C4966A', no = sinStockVar(p, v); return '<button type="button" class="sw' + (i === vi ? ' on' : '') + (no ? ' no' : '') + '" data-vi="' + i + '" title="' + eh(v) + (no ? ' — sin stock' : '') + '" style="background:' + c + '"></button>'; }).join('') + (vs.length > 8 ? '<span class="mas">+' + (vs.length - 8) + '</span>' : '') + '</div>';
+      h += '<div class="nvvn">' + eh(vs[vi] || '') + '</div>';
+    }
+    var ms = getMedidasDelProducto(p);
+    if (ms && ms.length > 1){
+      var mi = selMedida[p.id] || 0;
+      h += '<div class="nvmd">' + ms.map(function(m, i){ return '<button type="button" data-mi="' + i + '" class="' + (TOCADA[p.id] && i === mi ? 'on' : '') + (m.stock === false ? ' no' : '') + '">' + eh(m.m) + '</button>'; }).join('') + '</div>';
+    }
+    if (!h) return;
+    var pr = card.querySelector('.pr'); if (!pr) return;
+    var box = document.createElement('div'); box.className = 'nvopc'; box.innerHTML = h;
+    pr.parentNode.insertBefore(box, pr.nextSibling);
+    if (TOCADA[p.id] && ms && ms.length > 1) pr.innerHTML = fmt(getPrecio(p));
+  }
+  function todas(){ Array.prototype.forEach.call(document.querySelectorAll('#nvDest .nvc'), decorar); }
+  document.addEventListener('click', function(e){
+    var sw = e.target.closest && e.target.closest('#nvDest .nvop .sw'), md = e.target.closest && e.target.closest('#nvDest .nvmd button');
+    if (!sw && !md) return;
+    e.preventDefault(); e.stopPropagation();
+    var card = (sw || md).closest('.nvc'), p = prod(card.dataset.pid); if (!p) return;
+    if (sw){
+      if (sw.classList.contains('no')) return;
+      var vi = Number(sw.dataset.vi); sel[p.id] = vi;
+      card.querySelectorAll('.nvop .sw').forEach(function(b){ b.classList.toggle('on', b === sw); });
+      var nm = card.querySelector('.nvvn'); if (nm) nm.textContent = p.variantes[vi] || '';
+      var im = card.querySelector('.im'); try { var u = fotoURL(p, p.variantes[vi]); if (im && u) im.style.backgroundImage = "url('" + u + "')"; } catch(err){}
+    } else {
+      if (md.classList.contains('no')) return;
+      selMedida[p.id] = Number(md.dataset.mi); TOCADA[p.id] = 1;
+      card.querySelectorAll('.nvmd button').forEach(function(b){ b.classList.toggle('on', b === md); });
+      var pr = card.querySelector('.pr'); if (pr) pr.innerHTML = fmt(getPrecio(p));
+    }
+  }, true);
+  var n = 0; (function esperar(){ var d = document.getElementById('nvDest'); if (!d){ if (n++ < 60) setTimeout(esperar, 250); return; } todas(); new MutationObserver(todas).observe(d, { childList: true, subtree: true }); })();
+})();
+</script>
 </body>
 </html>
