@@ -443,7 +443,7 @@
   .minimo-aviso { background:rgba(122,32,32,0.05); border:1px solid rgba(122,32,32,0.15); padding:8px 12px; font-size:10px; color:var(--burdeo); margin-bottom:12px; text-align:center; }
   .btn-wa {
     display:flex; align-items:center; justify-content:center; gap:9px;
-    width:100%; background:#25D366; color:white; border:none; padding:15px;
+    width:100%; background:var(--marron); color:white; border:none; padding:15px;
     font-family:'Outfit',sans-serif; font-size:10px; font-weight:600;
     letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:opacity 0.2s;
   }
@@ -1165,8 +1165,7 @@
       <div id="c-error" style="font-size:11px;color:#c0392b;margin-top:6px;display:none;">Completá tu nombre y email para continuar.</div>
     </div>
     <button class="btn-wa" id="btnwa" onclick="irWA()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
-      Enviar pedido por WhatsApp
+      Hacer pedido
     </button>
   </div>
 </div>
@@ -2752,11 +2751,11 @@ cargarDesdeSheets();
 <style>
 #nvOk{position:fixed;inset:0;z-index:99999;background:rgba(40,30,24,.45);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit}
 #nvOk .nvok-card{background:#FBFAF7;border-radius:24px;max-width:400px;width:100%;padding:28px 24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.2)}
-#nvOk .nvok-ic{width:58px;height:58px;border-radius:50%;background:#E3EDDC;color:#3F5E31;font-size:28px;line-height:58px;margin:0 auto 14px}
+#nvOk .nvok-ic{width:58px;height:58px;border-radius:50%;background:#F1ECE6;color:#3A2419;font-size:28px;line-height:58px;margin:0 auto 14px}#nvOk .nvok-logo{display:block;height:30px;width:auto;margin:4px auto 18px}
 #nvOk h3{margin:0 0 8px;font-size:22px;color:#3B2C23}
 #nvOk p{margin:0 0 18px;font-size:15px;line-height:1.5;color:#5E4B3E}
 #nvOk button{display:block;width:100%;border:0;border-radius:999px;padding:14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
-#nvOk .nvok-wa{background:#2F6A3A;color:#fff}
+#nvOk .nvok-wa{background:#3A2419;color:#fff}
 #nvOk .nvok-x{background:transparent;color:#5A4334}
 #nvOk.err .nvok-ic{background:#F5DDD3;color:#8A4A36}
 </style>
@@ -2792,7 +2791,7 @@ cargarDesdeSheets();
     var items = snap(), total = 0; try { total = totalPrecio(); } catch(e){}
     try { cerrarFormulario(); } catch(e){}
     var box = document.createElement('div'); box.id = 'nvOk';
-    box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">…</div><h3>Enviando tu pedido…</h3><p>Un segundo.</p></div>';
+    box.innerHTML = '<div class="nvok-card"><img class="nvok-logo" src="logo_nervo.png" alt="Nervo Design"><h3>Enviando tu pedido…</h3><p>Un segundo.</p></div>';
     document.body.appendChild(box);
     var pid = '';
     function abrirWA(){ window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(msg), '_blank'); if (pid) __nvTrack({ tipo: 'wa', pid: pid }); }
@@ -2800,7 +2799,7 @@ cargarDesdeSheets();
       var ok = r && r.ok; pid = (r && r.pid) || '';
       if (ok){
         try { carrito = []; actualizarCarrito(); } catch(e){}
-        box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">✓</div><h3>¡Gracias por tu pedido!</h3><p>Gracias, ' + esc(String(nombre).split(' ')[0]) + '. Nos vamos a estar comunicando a la brevedad. Te mandamos el detalle del pedido a tu mail.</p><button class="nvok-wa">También enviarlo por WhatsApp</button><button class="nvok-x">Seguir mirando el catálogo</button></div>';
+        box.innerHTML = '<div class="nvok-card"><img class="nvok-logo" src="logo_nervo.png" alt="Nervo Design"><h3>¡Gracias por tu pedido, ' + esc(String(nombre).split(' ')[0]) + '!</h3><p>Te va a llegar un mail con el detalle y nos vamos a contactar a la brevedad.</p><button class="nvok-wa">Contactar por WhatsApp</button><button class="nvok-x">Seguir mirando el catálogo</button></div>';
       } else {
         box.className = 'err';
         box.innerHTML = '<div class="nvok-card"><div class="nvok-ic">!</div><h3>No pudimos guardar el pedido</h3><p>Mandanoslo por WhatsApp así no se pierde.</p><button class="nvok-wa">Enviar por WhatsApp</button><button class="nvok-x">Volver</button></div>';
@@ -3288,7 +3287,7 @@ cargarDesdeSheets();
 })();
 </script>
 <script>
-/* ===== WEB: "Ya compré antes" en el pedido (busca por WhatsApp) + recuerda los datos en este celu/compu ===== */
+/* ===== WEB: "Ya compré antes" en el pedido (busca por mail) + recuerda los datos en este celu/compu ===== */
 (function(){
   if (window.__nvYa) return; window.__nvYa = 1;
   var FN = 'https://ymraduqedgmvstmlqevx.supabase.co/functions/v1/maycli';
@@ -3306,7 +3305,7 @@ cargarDesdeSheets();
   var seg = document.createElement('div'); seg.className = 'nvya';
   seg.innerHTML = '<button type="button" data-m="nuevo" class="on">Es mi primera compra</button><button type="button" data-m="ya">Ya compré antes</button>';
   var ya = document.createElement('div'); ya.className = 'nvya-b'; ya.style.display = 'none';
-  ya.innerHTML = '<div class="r"><input id="c-ya" type="tel" inputmode="tel" placeholder="Tu WhatsApp, ej: 351 555-1234" style="' + est.replace(/margin-bottom:[^;]*;?/, '') + '"><button type="button" id="c-ya-b">Buscar</button></div><div class="nvya-m" id="c-ya-m"></div>';
+  ya.innerHTML = '<div class="r"><input id="c-ya" type="email" inputmode="email" autocomplete="email" placeholder="El mail con el que compraste" style="' + est.replace(/margin-bottom:[^;]*;?/, '') + '"><button type="button" id="c-ya-b">Buscar</button></div><div class="nvya-m" id="c-ya-m"></div>';
   var tel = document.createElement('input'); tel.id = 'c-tel'; tel.type = 'tel'; tel.inputMode = 'tel'; tel.placeholder = 'Tu WhatsApp (opcional)'; tel.setAttribute('style', est + ';margin-top:8px;margin-bottom:0');
   var hola = document.createElement('div'); hola.className = 'nvya-hola'; hola.style.display = 'none';
   nom.parentNode.insertBefore(seg, nom); nom.parentNode.insertBefore(ya, nom); nom.parentNode.insertBefore(hola, nom);
@@ -3317,26 +3316,31 @@ cargarDesdeSheets();
     modo = m; Array.prototype.forEach.call(seg.children, function(b){ b.classList.toggle('on', b.dataset.m === m); });
     ver(ya, m === 'ya'); ver(hola, m === 'nuevo' && !!hola.textContent);
     var mostrar = m === 'nuevo'; ver(nom, mostrar); ver(tel, mostrar); ver(mail, mostrar || (hallado && !hallado.mail));
-    if (m === 'ya' && hallado){ nom.value = hallado.nombre; if (hallado.mail) mail.value = hallado.mail; }
+    if (m === 'ya' && hallado){ nom.value = hallado.nombre; mail.value = hallado.mail; }
     if (m === 'nuevo' && hallado){ if (nom.value === hallado.nombre) nom.value = ''; if (mail.value === hallado.mail) mail.value = ''; hallado = null; document.getElementById('c-ya-m').textContent = ''; document.getElementById('c-ya-m').className = 'nvya-m'; }
   }
   seg.addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) poner(b.dataset.m); });
   function buscar(){
-    var inp = document.getElementById('c-ya'), msg = document.getElementById('c-ya-m'), d = (inp.value || '').replace(/\D/g, '');
-    if (d.length < 8){ msg.className = 'nvya-m'; msg.textContent = 'Poné tu WhatsApp completo, con característica.'; return; }
+    var inp = document.getElementById('c-ya'), msg = document.getElementById('c-ya-m'), d = (inp.value || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d)){ msg.className = 'nvya-m'; msg.textContent = 'Poné tu mail completo.'; return; }
     msg.className = 'nvya-m'; msg.textContent = 'Buscando…';
-    fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tel: inp.value }) }).then(function(r){ return r.json(); }).then(function(r){
+    fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mail: d }) }).then(function(r){ return r.json(); }).then(function(r){
       if (r && r.ok){
-        hallado = { nombre: r.nombre, mail: r.mail || '' };
-        msg.className = 'nvya-m ok'; msg.textContent = '✓ ¡Hola ' + String(r.nombre).split(' ')[0] + '! Ya tenemos tus datos.' + (r.mail ? '' : ' Solo dejanos tu email.');
+        hallado = { nombre: r.nombre, mail: d };
+        msg.className = 'nvya-m ok'; msg.textContent = '✓ ¡Hola ' + String(r.nombre).split(' ')[0] + '! Ya tenemos tus datos. Te mandamos el pedido a ' + d + '.';
         poner('ya');
       } else {
-        hallado = null; msg.className = 'nvya-m';
-        msg.textContent = (r && r.error) || 'No te encontramos con ese número. Completá tus datos en "Es mi primera compra".';
+        hallado = null; msg.className = 'nvya-m'; if (!mail.value) mail.value = d;
+        msg.textContent = (r && r.error) || 'No encontramos ese mail. Completá tus datos en "Es mi primera compra".';
       }
     }).catch(function(){ msg.className = 'nvya-m'; msg.textContent = 'No pudimos buscar ahora. Completá tus datos en "Es mi primera compra".'; });
   }
   document.getElementById('c-ya-b').addEventListener('click', buscar);
+  document.addEventListener('click', function(e){
+    if (modo !== 'ya' || hallado || !e.target.closest || !e.target.closest('#btnwa')) return;
+    e.preventDefault(); e.stopPropagation();
+    var m2 = document.getElementById('c-ya-m'); m2.className = 'nvya-m'; m2.textContent = 'Primero buscá tu mail, o completá tus datos en "Es mi primera compra".';
+  }, true);
   document.getElementById('c-ya').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); buscar(); } });
   // Mismo celu/compu: recordar los datos de la última compra
   try {
@@ -3346,7 +3350,7 @@ cargarDesdeSheets();
   var orig = window.nvPedidoListo;
   if (typeof orig === 'function'){
     window.nvPedidoListo = function(n, m, t, x, msg){
-      var tt = t || (modo === 'ya' ? document.getElementById('c-ya').value : tel.value) || '';
+      var tt = t || (modo === 'ya' ? '' : tel.value) || '';
       try { localStorage.setItem('nvCli', JSON.stringify({ n: n, m: m, t: tt })); } catch(e){}
       return orig.call(this, n, m, tt.trim(), x, msg);
     };
