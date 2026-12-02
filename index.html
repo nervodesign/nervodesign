@@ -203,6 +203,7 @@
   }
   .badge-best { background:var(--burdeo); color:white; }
   .badge-nuevo { background:var(--marron); color:white; }
+  .badge:not(.badge-best):not(.badge-nuevo) { background:var(--marron); color:white; }
   .vendidos-tag { font-size:9px; color:var(--gris); letter-spacing:0.3px; margin-left:6px; }  .vendidos-tag-block { font-size:9px; color:var(--gris); letter-spacing:0.3px; margin:2px 0 4px; } .card-material-compact { font-size:8px; color:var(--gris); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:2px; } .card-full-material { font-size:9px; color:var(--gris); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:4px; }
 
   /* Swatches debajo de la imagen en card compacta */
@@ -1611,7 +1612,7 @@ function buildCardCompact(p, pi, cat){
   const vi = sel[p.id]??0;
   const varSel = p.variantes[vi];
   const color = varSel?(C[varSel]||'#C4966A'):'#C4966A';
-  const badge = p.badge?`<div class="card-badges"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':'Nuevo'}</span></div>`:'';
+  const badge = p.badge?`<div class="card-badges"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':(p.badge||'').toLowerCase()==='nuevo'?'Nuevo':nvEsc(p.badge)}</span></div>`:'';
   
   // swatches circulares con indicador de sin stock
   const swatches = p.variantes.map((v,vi2)=>{
@@ -1653,7 +1654,7 @@ function buildCardFull(p, pi, cat){
   const vi = sel[p.id]??0;
   const varSel = p.variantes[vi];
   const color = varSel?(C[varSel]||'#C4966A'):'#C4966A';
-  const badge = p.badge?`<div class="card-badges" style="position:absolute;top:8px;left:8px;z-index:2;"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':'Nuevo'}</span></div>`:'';
+  const badge = p.badge?`<div class="card-badges" style="position:absolute;top:8px;left:8px;z-index:2;"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':(p.badge||'').toLowerCase()==='nuevo'?'Nuevo':nvEsc(p.badge)}</span></div>`:'';
 
   const thumbs = p.variantes.map((v,vi2)=>{
     const c=C[v]||'#C4966A';
@@ -1701,7 +1702,7 @@ function selVarCompact(pid, vi, cat){
   const v=p.variantes[vi];
   const color=C[v]||'#C4966A';
   const imgEl=document.getElementById(`img-${pid}`);
-  const badge = p.badge?`<div class="card-badges"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':'Nuevo'}</span></div>`:'';
+  const badge = p.badge?`<div class="card-badges"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':(p.badge||'').toLowerCase()==='nuevo'?'Nuevo':nvEsc(p.badge)}</span></div>`:'';
   imgEl.innerHTML = imgContent(p, v, color, badge);
   document.getElementById(`vsel-${pid}`).textContent=v;
   // update swatches
@@ -1729,7 +1730,7 @@ function selVarFull(pid, vi, cat){
   const v=p.variantes[vi];
   const color=C[v]||'#C4966A';
   const imgEl=document.getElementById(`img-${pid}`);
-  const badge = p.badge?`<div class="card-badges" style="position:absolute;top:8px;left:8px;z-index:2;"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':'Nuevo'}</span></div>`:'';
+  const badge = p.badge?`<div class="card-badges" style="position:absolute;top:8px;left:8px;z-index:2;"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':(p.badge||'').toLowerCase()==='nuevo'?'Nuevo':nvEsc(p.badge)}</span></div>`:'';
   imgEl.innerHTML = imgContent(p, v, color, badge);
   document.getElementById(`vsel-${pid}`).textContent=v;
   imgEl.closest('.card-full').querySelectorAll('.vthumb-full').forEach((t,i)=>t.classList.toggle('activa',i===vi));
@@ -2265,7 +2266,7 @@ function selMed(pid, idx, cat) {
   if(p && p.variantes.length === 0 && FOTOS[pid]) {
     const imgEl = document.getElementById(`img-${pid}`);
     if(imgEl) {
-      const badge = p.badge?`<div class="card-badges"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':'Nuevo'}</span></div>`:'';
+      const badge = p.badge?`<div class="card-badges"><span class="badge badge-${(p.badge||'').toLowerCase()}">${(p.badge||'').toLowerCase()==='best'?'Best Seller':(p.badge||'').toLowerCase()==='nuevo'?'Nuevo':nvEsc(p.badge)}</span></div>`:'';
       imgEl.innerHTML = imgContent(p, null, '#C4966A', badge);
     }
   }
@@ -2369,8 +2370,8 @@ async function catalogoTablero() {
     const KK = ['id','nombre','bajada','desc','precio','original','nota','foto','small','items'];
     return {
       conf: Object.keys(j.c || {}).map(k => ({ clave: k, valor: String(j.c[k] == null ? '' : j.c[k]).trim() })),
-      prods: j.p.map(o => { const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; r._x = { ficha: o.ficha, desc: o.desc, dest: o.dest, galeria: o.galeria, estado: o.estado, estadoNota: o.estadoNota, cantDesc: o.cantDesc }; return r; }),
-      combos: (j.k || []).map(o => filaTablero(o, KK))
+      prods: j.p.map(o => { if (o.colores && typeof o.colores === 'object') { try { Object.keys(o.colores).forEach(k => { if (/^#[0-9a-fA-F]{3,8}$/.test(String(o.colores[k]))) C[k] = o.colores[k]; }); } catch(e){} } const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; r._x = { ficha: o.ficha, desc: o.desc, dest: o.dest, galeria: o.galeria, estado: o.estado, estadoNota: o.estadoNota, cantDesc: o.cantDesc }; return r; }),
+      combos: (j.k || []).map(o => { const r = filaTablero(o, KK); if (Array.isArray(o.productos) && o.productos.length) r.productos = o.productos; return r; })
     };
   } catch(e) { console.warn('Catálogo del tablero no cargó, uso el Sheet:', e); return null; }
 }
@@ -2980,9 +2981,10 @@ cargarDesdeSheets();
   function qty(pid){ return carrito.filter(function(x){ return x.key.indexOf(pid + '-') === 0; }).reduce(function(a, x){ return a + x.cantidad; }, 0); }
   function sinStock(p){ return p.stock === 'NO'; }
   function precioTxt(p){ var x = desde(p); return (x.d ? '<small>desde</small> ' : '') + fmt(x.v); }
-  function tarjeta(p){
-    var q = qty(p.id), b = String(p.badge || '').toLowerCase(), tg = b === 'nuevo' ? '<span class="tg n">NUEVO</span>' : b === 'best' ? '<span class="tg">BEST SELLER</span>' : '';
-    return '<div class="nvc" data-pid="' + eh(p.id) + '"><div class="im" data-ver="' + eh(p.id) + '" style="background-image:url(\'' + eh(foto(p)) + '\')">' + tg + '</div><b data-ver="' + eh(p.id) + '">' + eh(p.nombre) + '</b><div class="pr">' + precioTxt(p) + '</div>' +
+  function tarjeta(p, s){
+    var q = qty(p.id), b = String(p.badge || '').toLowerCase(), tg = b === 'nuevo' ? '<span class="tg n">NUEVO</span>' : b === 'best' ? '<span class="tg">BEST SELLER</span>' : b ? '<span class="tg">' + eh(String(p.badge).toUpperCase()) + '</span>' : '';
+    var fs = s && s.fotos && s.fotos[p.id] ? String(s.fotos[p.id]) : '';
+    return '<div class="nvc" data-pid="' + eh(p.id) + '"' + (fs ? ' data-fs="' + eh(fs) + '"' : '') + '><div class="im" data-ver="' + eh(p.id) + '" style="background-image:url(\'' + eh(fs || foto(p)) + '\')">' + tg + '</div><b data-ver="' + eh(p.id) + '">' + eh(p.nombre) + '</b><div class="pr">' + precioTxt(p) + '</div>' +
       '<div class="nvbt"><button type="button" class="nvvm" data-ver="' + eh(p.id) + '">Ver más</button><button type="button" class="nvag" data-ag="' + eh(p.id) + '"' + (sinStock(p) ? ' disabled' : '') + '>' + (sinStock(p) ? 'Sin stock' : q ? '✓ ' + q + ' en pedido' : '+ Agregar') + '</button></div></div>';
   }
   function fila(p){
@@ -2998,7 +3000,7 @@ cargarDesdeSheets();
     el.innerHTML = ss.map(function(s){
       var ps = (s.productos || []).map(prodX).filter(Boolean).filter(function(x){ return FILTRO === 'todo' || x.c === FILTRO; }).map(function(x){ return x.p; });
       if (!ps.length) return '';
-      return '<div class="nvs"><h3>' + eh(s.titulo) + '</h3>' + (s.desc ? '<p>' + eh(s.desc) + '</p>' : '') + '</div><div class="' + (s.modo === 'grilla' ? 'nvs-grid' : 'nvs-carr') + '">' + ps.map(tarjeta).join('') + '</div>';
+      return '<div class="nvs"><h3>' + eh(s.titulo) + '</h3>' + (s.desc ? '<p>' + eh(s.desc) + '</p>' : '') + '</div><div class="' + (s.modo === 'grilla' ? 'nvs-grid' : 'nvs-carr') + '">' + ps.map(function(p){ return tarjeta(p, s); }).join('') + '</div>';
     }).join('') || '<div class="nvvacio">No hay productos de este tipo en las secciones.</div>';
   }
   function pintarLista(){
@@ -3245,7 +3247,7 @@ cargarDesdeSheets();
   document.head.appendChild(st);
   function prod(id){ for (var c in PRODUCTOS){ var p = (PRODUCTOS[c] || []).find(function(x){ return x.id === id; }); if (p) return p; } return null; }
   window.__nvComboCollage = function(c){
-    var it = (c.prods || []).map(function(x){ var p = prod(x.id); if (!p) return null; var u = ''; try { u = fotoURL(p, p.variantes && p.variantes[0]) || ''; } catch(e){} return u ? { u: u, q: Number(x.q) || 1 } : null; }).filter(Boolean).slice(0, 4);
+    var it = (c.prods || []).map(function(x){ var p = prod(x.id); if (!p) return null; var u = x.f ? String(x.f) : ''; if (!u) try { u = fotoURL(p, p.variantes && p.variantes[0]) || ''; } catch(e){} return u ? { u: u, q: Number(x.q) || 1 } : null; }).filter(Boolean).slice(0, 4);
     if (!it.length) return '';
     var n = it.length;
     return '<div class="combo-img-area" style="padding:0;overflow:hidden;"><div class="nvcg" style="grid-template-columns:' + (n <= 1 ? '1fr' : '1fr 1fr') + ';grid-template-rows:' + (n <= 2 ? '1fr' : '1fr 1fr') + '">' + it.map(function(x, k){ return '<i style="position:relative;background-image:url(\'' + x.u.replace(/'/g, '%27') + '\')' + (n === 3 && k === 0 ? ';grid-row:span 2' : '') + '">' + (x.q > 1 ? '<b class="nvcq">×' + x.q + '</b>' : '') + '</i>'; }).join('') + '</div></div>';
