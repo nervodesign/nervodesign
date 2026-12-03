@@ -3308,10 +3308,12 @@ cargarDesdeSheets();
   seg.innerHTML = '<button type="button" data-m="nuevo" class="on">Es mi primera compra</button><button type="button" data-m="ya">Ya compré antes</button>';
   var ya = document.createElement('div'); ya.className = 'nvya-b'; ya.style.display = 'none';
   ya.innerHTML = '<div class="r"><input id="c-ya" type="email" inputmode="email" autocomplete="email" placeholder="El mail con el que compraste" style="' + est.replace(/margin-bottom:[^;]*;?/, '') + '"><button type="button" id="c-ya-b">Buscar</button></div><div class="nvya-m" id="c-ya-m"></div>';
-  var tel = document.createElement('input'); tel.id = 'c-tel'; tel.type = 'tel'; tel.inputMode = 'tel'; tel.placeholder = 'Tu WhatsApp (opcional)'; tel.setAttribute('style', est + ';margin-top:8px;margin-bottom:0');
+  var tel = document.createElement('input'); tel.id = 'c-tel'; tel.type = 'tel'; tel.inputMode = 'tel'; tel.placeholder = 'Tu celular / WhatsApp'; tel.setAttribute('style', est + ';margin-top:8px;margin-bottom:0');
   var hola = document.createElement('div'); hola.className = 'nvya-hola'; hola.style.display = 'none';
   nom.parentNode.insertBefore(seg, nom); nom.parentNode.insertBefore(ya, nom); nom.parentNode.insertBefore(hola, nom);
   mail.parentNode.insertBefore(tel, mail.nextSibling);
+  var telErr = document.createElement('div'); telErr.className = 'nvya-m'; telErr.style.cssText = 'color:#B3261E;display:none'; tel.parentNode.insertBefore(telErr, tel.nextSibling);
+  tel.addEventListener('input', function(){ if (String(tel.value || '').replace(/\D/g, '').length >= 8){ telErr.style.display = 'none'; tel.style.borderColor = ''; } });
   var modo = 'nuevo', hallado = null;
   function ver(el, si){ el.style.display = si ? '' : 'none'; }
   function poner(m){
@@ -3339,7 +3341,14 @@ cargarDesdeSheets();
   }
   document.getElementById('c-ya-b').addEventListener('click', buscar);
   document.addEventListener('click', function(e){
-    if (modo !== 'ya' || hallado || !e.target.closest || !e.target.closest('#btnwa')) return;
+    if (!e.target.closest || !e.target.closest('#btnwa')) return;
+    /* el celular es obligatorio para los clientes nuevos */
+    if (modo === 'nuevo' && String(tel.value || '').replace(/\D/g, '').length < 8){
+      e.preventDefault(); e.stopPropagation();
+      telErr.textContent = 'Poné tu celular / WhatsApp para que podamos contactarte.'; telErr.style.display = ''; tel.style.borderColor = '#B3261E'; try { tel.focus(); } catch(x){}
+      return;
+    }
+    if (modo !== 'ya' || hallado) return;
     e.preventDefault(); e.stopPropagation();
     var m2 = document.getElementById('c-ya-m'); m2.className = 'nvya-m'; m2.textContent = 'Primero buscá tu mail, o completá tus datos en "Es mi primera compra".';
   }, true);
