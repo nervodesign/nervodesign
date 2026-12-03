@@ -1474,6 +1474,7 @@ function nombreArchivoBase(p, varSel) {
 function galeriaTab(p) { return p && p._tab && Array.isArray(p._tab.galeria) ? p._tab.galeria.filter(g => g && g.t !== 'vid' && g.u) : []; }
 function fotoURL(p, varSel) {
   const G = galeriaTab(p);
+  if (G.length && varSel && sel[p.id] != null) { const ab = (typeof VAR_ABBR !== 'undefined' && VAR_ABBR[varSel]) || varSel; const gv = G.find(g => g.ec && (g.ec === varSel || g.ec === ab)); if (gv) return gv.u; }
   if (G.length && (!(sel[p.id] > 0) || !FOTOS[p.id])) return G[0].u;
   const archivo = nombreArchivoBase(p, varSel);
   return archivo ? `${CDN}/${archivo}.webp` : null;
@@ -2086,6 +2087,7 @@ function fichaCuerpoTab(p, f, fotoPrincipal, galeriaExtra) {
 
 `;
   let gal = Array.isArray(T.galeria) && T.galeria.length ? T.galeria : null;
+  if (gal && p.variantes && p.variantes.length && sel[p.id] != null) { const vv = p.variantes[sel[p.id]], ab = (typeof VAR_ABBR !== 'undefined' && VAR_ABBR[vv]) || vv; const ix = gal.findIndex(g => g && g.ec && (g.ec === vv || g.ec === ab)); if (ix > 0) gal = [gal[ix]].concat(gal.slice(0, ix), gal.slice(ix + 1)); }
   if (gal && p.variantes && p.variantes.length > 1 && FOTOS[p.id]) { const ar = nombreArchivoBase(p, p.variantes[sel[p.id] || 0]); if (ar) { const u = 'https://nervomayorista.com/' + ar + '.webp'; const ix = gal.findIndex(g => g.u === u); if (ix > 0) gal = [gal[ix]].concat(gal.filter((g, k) => k !== ix)); } }
   const filas = Array.isArray(T.ficha) && T.ficha.length ? T.ficha : null;
   const ESP = '<div class="ficha-seccion-titulo">Especificaciones</div>';
@@ -2370,7 +2372,7 @@ async function catalogoTablero() {
     const KK = ['id','nombre','bajada','desc','precio','original','nota','foto','small','items'];
     return {
       conf: Object.keys(j.c || {}).map(k => ({ clave: k, valor: String(j.c[k] == null ? '' : j.c[k]).trim() })),
-      prods: j.p.map(o => { if (o.colores && typeof o.colores === 'object') { try { Object.keys(o.colores).forEach(k => { if (/^#[0-9a-fA-F]{3,8}$/.test(String(o.colores[k]))) C[k] = o.colores[k]; }); } catch(e){} } const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; r._x = { ficha: o.ficha, desc: o.desc, dest: o.dest, galeria: o.galeria, estado: o.estado, estadoNota: o.estadoNota, cantDesc: o.cantDesc }; return r; }),
+      prods: j.p.map(o => { if (o.colores && typeof o.colores === 'object') { try { Object.keys(o.colores).forEach(k => { if (/^#[0-9a-fA-F]{3,8}$/.test(String(o.colores[k]))) C[k] = o.colores[k]; }); } catch(e){} } try { String(o.variantes || '').split('|').forEach(k => { k = k.trim(); if (!k || C[k]) return; const t = k.toLowerCase(); const g = /negr/.test(t) ? '#1E1814' : /blanc|off ?white|crema/.test(t) ? '#F0EDE8' : /gris/.test(t) ? '#9B9590' : /habano/.test(t) ? '#C4966A' : /tostad|miel|marr/.test(t) ? '#A9784A' : /natural|crud|beige|arena|lino/.test(t) ? '#E8D5B0' : /verde|oliva/.test(t) ? '#7D8B6A' : /terracot/.test(t) ? '#B5654A' : ''; if (g) C[k] = g; }); } catch(e){} const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; r._x = { ficha: o.ficha, desc: o.desc, dest: o.dest, galeria: o.galeria, estado: o.estado, estadoNota: o.estadoNota, cantDesc: o.cantDesc }; return r; }),
       combos: (j.k || []).map(o => { const r = filaTablero(o, KK); if (Array.isArray(o.productos) && o.productos.length) r.productos = o.productos; return r; })
     };
   } catch(e) { console.warn('Catálogo del tablero no cargó, uso el Sheet:', e); return null; }
