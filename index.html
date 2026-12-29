@@ -1199,135 +1199,10 @@ function mkFicha(material, origen, pvp, nota, embalaje) {
   return { material, kit: KIT_ELECTRICO, lampara: LAMPARA_STD, origen, pvp: pvp||null, nota: nota||null, embalaje: embalaje||null };
 }
 
-const PRODUCTOS = {
-  colgantes: [
-    // ── KRAFT — fabricación propia ──
-    { id:'mesina', nombre:'Colgante Mesina', precio:111900, badge:'best', vendidos:true, medida:'60cm / 70cm alt', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Best seller · 2 medidas disponibles') },
-    { id:'cagliari', nombre:'Colgante Cagliari', precio:108900, badge:null, medida:'50 × 25cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'toscana', nombre:'Colgante Toscana', precio:98900, badge:null, medida:'40×25 / 50×30 / 65×40cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'carmina', nombre:'Colgante Carmina', precio:93900, badge:null, medida:'40×25 / 50×30 / 65×40cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Alta rotación · Ideal para barras de cocina y dormitorios') },
-    { id:'burano', nombre:'Colgante Burano', precio:107900, badge:null, medida:'50 × 25cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'siena', nombre:'Colgante Siena', precio:112900, badge:null, vendidos:true, medida:'50 × 40cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'parma', nombre:'Colgante Parma', precio:135900, badge:'best', medida:'50×35 / 60×45 / 70×60 / 80×70cm', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Best seller · 4 medidas disponibles') },
-    { id:'lucca', nombre:'Colgante Lucca', precio:98900, badge:null, medida:'', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'parma-jaula', nombre:'Colgante Parma Jaula', precio:115900, badge:null, medida:'30 × 45cm', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'trento', nombre:'Colgante Trento', precio:132900, badge:null, vendidos:true, medida:'40 × 50cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'firenze', nombre:'Colgante Firenze', precio:78900, badge:'best', medida:'50 × 30cm', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Best seller · Ideal para barras de cocina') },
-    { id:'firenze-xl', nombre:'Colgante Firenze XL', precio:89900, badge:null, medida:'60 × 38cm', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'mini-firenze', nombre:'Colgante Mini Firenze', precio:47900, badge:null, medida:'15×30 / 30×25cm', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Ideal en tríos · Muy buen precio de entrada') },
-    { id:'perugia', nombre:'Colgante Perugia', precio:101900, badge:'best', medida:'48cm ø × 42cm alt', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Best seller · Alta rotación') },
-    { id:'bolonia', nombre:'Colgante Bolonia', precio:76900, badge:null, medida:'30cm ø × 40cm alt', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'turin', nombre:'Colgante Turín', precio:62900, badge:null, medida:'50 × 30cm', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'ferrara', nombre:'Colgante Ferrara', precio:81900, badge:null, medida:'40 × 35cm', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'ferrara-xl', nombre:'Colgante Ferrara XL', precio:125900, badge:null, medida:'', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'pompeya', nombre:'Colgante Pompeya', precio:94900, badge:null, medida:'50 × 40cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'amalfi', nombre:'Colgante Amalfi', precio:47900, badge:null, medida:'20×30×30 / 30×40×35 / 40×50×45cm', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, '3 medidas · Excelente precio de entrada') },
-    { id:'asti', nombre:'Colgante Asti', precio:98900, badge:null, medida:'45×45×25cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Ideal en tríos · Alta rotación') },
-    { id:'sicilia', nombre:'Colgante Sicilia', precio:127900, badge:null, medida:'40×60 / 50×65cm', variantes: ['Hilo de papel kraft tostado y yute tostado','Hilo de papel kraft negro y yute negro'], ficha: mkFicha('Papel kraft y yute tejidos a mano', ORIGEN_PROPIO, null, '2 medidas · Combinación exclusiva kraft + yute') },
-    { id:'siracusa', nombre:'Colgante Siracusa', precio:72900, badge:null, medida:'30×20×60cm', variantes: MAT_KRAFT, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'vat', nombre:'Colgante Vat', precio:125900, badge:null, medida:'45×29cm · Doble foco', variantes: [], ficha: mkFicha('Esterilla natural y lienzo crudo', ORIGEN_PROPIO, null, 'Doble foco · Pieza de autor') },
-    { id:'roma', nombre:'Colgante Roma', precio:125900, badge:null, medida:'50×40×32cm', variantes: [], ficha: mkFicha('Tela tipo arpillera', ORIGEN_PROPIO) },
-    { id:'ravenna', nombre:'Colgante Ravenna', precio:99900, badge:null, medida:'50×35cm', variantes: [], ficha: mkFicha('Arpillera tostada', ORIGEN_PROPIO) },
-    // ── RATTAN — importados premium ──
-    { id:'cinque-terre', nombre:'Colgante Cinque Terre', precio:171900, badge:null, medida:'40×35 / 60×54 / 80×70cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP, null, '3 medidas · Material importado') },
-    { id:'puglia-rattan', nombre:'Colgante Puglia Rattan', precio:178900, badge:null, medida:'55×44×26 / 70×55×40 / 90×65×50cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP, null, '3 medidas · Pieza de impacto') },
-    { id:'varapodio', nombre:'Colgante Varapodio', precio:205900, badge:null, medida:'35×25 / 50×46cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP, null, 'Top of line · Pieza destacada') },
-    { id:'praiano', nombre:'Colgante Praiano', precio:152900, badge:'nuevo', medida:'39 × 90cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP, null, 'Nuevo · Diseño premium') },
-    { id:'liguria', nombre:'Colgante Liguria', precio:52900, badge:null, medida:'20×30×50cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP) },
-    { id:'liguria-2', nombre:'Colgante Liguria 02', precio:52900, badge:null, medida:'50×25cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP) },
-    { id:'liguria-3', nombre:'Colgante Liguria', precio:145000, badge:null, medida:'40×40cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP) },
-    { id:'liguria-4', nombre:'Colgante Liguria', precio:109900, badge:null, medida:'50×50cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP) },
-    { id:'liguria-5', nombre:'Colgante Liguria', precio:99900, badge:null, medida:'60×45cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP) },
-    { id:'liguria-6', nombre:'Colgante Liguria', precio:109900, badge:null, medida:'40×45×60cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP) },
-    { id:'veneto', nombre:'Colgante Veneto', precio:98900, badge:null, medida:'30 × 30cm', variantes: [], ficha: mkFicha('Rattan natural', ORIGEN_IMP) },
-    { id:'viena', nombre:'Colgante Viena', precio:97900, badge:null, medida:'40 × 30cm', variantes: MAT_KRAFT, ficha: mkFicha('Rattan natural', ORIGEN_IMP) },
-    // ── SEAGRASS / BAMBOO / OTROS ──
-    { id:'modena', nombre:'Colgante Módena', precio:61900, badge:null, medida:'30 × 30cm', variantes: [], ficha: mkFicha('Seagrass tejido a mano', ORIGEN_IMP, null, 'Ideal en tríos') },
-    { id:'taormina', nombre:'Colgante Taormina', precio:43900, badge:null, medida:'25 × 27cm', variantes: [], ficha: mkFicha('Seagrass tejido a mano', ORIGEN_IMP, null, 'Ideal en tríos · Precio muy accesible') },
-    { id:'portofino', nombre:'Colgante Portofino Seagrass', precio:52900, badge:null, medida:'48×35×70cm', variantes: [], ficha: mkFicha('Seagrass tejido a mano', ORIGEN_IMP) },
-    { id:'matera', nombre:'Colgante Matera', precio:79900, badge:null, medida:'', variantes: [], ficha: mkFicha('Seagrass tejido a mano', ORIGEN_IMP) },
-    { id:'bolzano', nombre:'Colgante Bolzano', precio:47900, badge:null, medida:'20 × 50cm', variantes: [], ficha: mkFicha('Yute tejido a mano', ORIGEN_IMP) },
-    { id:'avellino', nombre:'Colgante Avellino', precio:63900, badge:null, medida:'', variantes: [], ficha: mkFicha('Yute tejido a mano', ORIGEN_IMP) },
-    { id:'vicenza', nombre:'Colgante Vicenza', precio:37900, badge:null, medida:'16×65 / 35×55 / 50×80cm', variantes: [], ficha: mkFicha('Bamboo natural', ORIGEN_IMP, null, '3 medidas · Precio de entrada muy competitivo') },
-    { id:'puglia-bamboo', nombre:'Colgante Puglia Bamboo', precio:113900, badge:null, medida:'60×15 / 80×25cm', variantes: [], ficha: mkFicha('Bamboo natural', ORIGEN_IMP, null, '2 medidas disponibles') },
-    { id:'arauco', nombre:'Colgante Arauco', precio:69900, badge:null, medida:'18×40 / 22×55cm', variantes: [], ficha: mkFicha('Bamboo natural', ORIGEN_IMP) },
-    { id:'lombardia', nombre:'Colgante Lombardía', precio:135900, badge:null, medida:'', variantes: [], ficha: mkFicha('Fibra de banano tejida a mano', ORIGEN_IMP) },
-    { id:'castellana', nombre:'Colgante Castellana', precio:169900, badge:'nuevo', medida:'', variantes: [], ficha: mkFicha('Seagrass tejido a mano', ORIGEN_IMP, null, 'Nuevo · Diseño exclusivo') },
-    { id:'calabria', nombre:'Colgante Calabria', precio:75900, badge:null, medida:'30×30 / 40×40 / 50×50cm', variantes: [], ficha: mkFicha('Bamboo natural', ORIGEN_IMP) },
-    { id:'arezzo', nombre:'Colgante Arezzo', precio:229900, badge:'nuevo', medida:'60×30cm', variantes: ['Hierro oxidado · Arpillera tostada','Hierro blanco · Arpillera natural'], ficha: mkFicha('Arpillera y hierro', ORIGEN_IMP) },
-  ],
-  veladores: [
-    { id:'capri', nombre:'Velador Capri Set x2', precio:47900, badge:'best', medida:'Set de 2 unidades', variantes:['Negro','Blanco','Simil madera clara con negro'], ficha: mkFicha('Estructura metálica con pantalla', ORIGEN_PROPIO, null, 'Se vende en set de 2 · Best seller') },
-    { id:'indi-mesa', nombre:'Velador Indi', precio:89900, badge:'best', medida:'Pantalla: Lienzo natural o negro', variantes:['Hilo de papel kraft tostado','Hilo de papel kraft negro'], ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Best seller · Pantalla lienzo') },
-    { id:'cali', nombre:'Velador Cali', precio:55900, badge:null, medida:'Velador de mesa', variantes: MAT_STD, ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'ona', nombre:'Velador Ona Set x2', precio:155900, badge:null, medida:'Set de 2 unidades', variantes:[], ficha: mkFicha('Fibra natural', ORIGEN_IMP, null, 'Se vende en set de 2') },
-    { id:'duomo', nombre:'Velador Duomo Set x2', precio:155900, badge:null, medida:'Set de 2 unidades', variantes:[], ficha: mkFicha('Fibra natural', ORIGEN_IMP, null, 'Se vende en set de 2') },
-  ],
-  pie: [
-    { id:'palermo', nombre:'Velador de Pie Palermo', precio:145900, badge:'best', medida:'Lámpara de pie', variantes:['Papel Kraft Tostado','Papel Kraft Negro'], ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO, null, 'Best seller · Múltiples variantes') },
-    { id:'indi-pie', nombre:'Velador de Pie Indi', precio:201900, badge:null, medida:'Lámpara de pie', variantes:['Hilo de papel kraft tostado','Hilo de papel kraft negro'], ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-    { id:'amapola', nombre:'Velador de Pie Amapola', precio:109900, badge:null, medida:'Lámpara de pie', variantes:['Papel Kraft Negro','Papel Kraft Tostado'], ficha: mkFicha('Hilo de papel kraft tejido a mano', ORIGEN_PROPIO) },
-  ],
-  apliques: [
-    { id:'aplique-prato', nombre:'Aplique Prato', precio:43900, badge:null, medida:'Aplique de pared', variantes:[], ficha: mkFicha('Material mixto', ORIGEN_PROPIO) },
-    { id:'aplique-pisa', nombre:'Aplique Pisa', precio:63900, badge:null, medida:'Aplique de pared', variantes:[], ficha: mkFicha('Material mixto', ORIGEN_PROPIO) },
-  ]
-};
+/* Los productos y precios salen SOLO del Tablero Nervo: acá no se escribe ninguno */
+const PRODUCTOS = { colgantes:[], veladores:[], pie:[], apliques:[] };
 
-const COMBOS = [
-  {
-    nombre:'Combo Clásico x8',
-    foto:'combo_clasico',
-    bajada:'Alta rotación · Ideal para arrancar · Mix de estilos',
-    desc:'-5%',
-    precio:571140, original:601200,
-    items:[
-      { nombre:'Colgante Firenze x2', detalle:'50×30cm · Cordón a elección' },
-      { nombre:'Colgante Turín x2',   detalle:'50×30cm · Cordón a elección' },
-      { nombre:'Colgante Ferrara x2', detalle:'40×35cm · Cordón a elección' },
-      { nombre:'Colgante Bolonia x2', detalle:'30cm ø × 40cm alt · Cordón a elección' },
-    ],
-    nota:'Todos incluyen kit eléctrico blanco o negro'
-  },
-  {
-    nombre:'Combo Premium x8',
-    foto:'combo_premium',
-    bajada:'Máxima rentabilidad · Top ventas temporada',
-    desc:'-5%',
-    precio:917900, original:967200,
-    items:[
-      { nombre:'Colgante Siena x2',  detalle:'50×40cm · Hilo de papel kraft tostado o negro' },
-      { nombre:'Colgante Trento x2', detalle:'Hilo de papel kraft tostado o negro' },
-      { nombre:'Colgante Carmina x2',detalle:'50×30cm · Hilo de papel kraft tostado o negro' },
-      { nombre:'Colgante Parma x2',  detalle:'50×35cm · Kraft o cordón habano (el más elegido)' },
-    ],
-    nota:'Todos incluyen kit eléctrico blanco o negro'
-  },
-  {
-    nombre:'Combo Asti x3',
-    foto:'combo_asti',
-    bajada:'Pack compacto para exhibir · Alta rotación',
-    desc:'-10%',
-    precio:267900, original:296700,
-    small: true,
-    items:[
-      { nombre:'Colgante Asti x3', detalle:'3 unidades · Colores a elección' },
-    ],
-    nota:'Incluyen kit eléctrico blanco o negro'
-  },
-  {
-    nombre:'Combo Taormina x3',
-    foto:'combo_taormina',
-    bajada:'Natural y versátil · Excelente salida en decoración',
-    desc:'-6%',
-    precio:123900, original:131700,
-    small: true,
-    items:[
-      { nombre:'Colgante Taormina x3', detalle:'25×27cm · Seagrass natural artesanal' },
-    ],
-    nota:'Incluyen kit eléctrico blanco o negro'
-  },
-];
+const COMBOS = [];
 
 let sel = {};
 let carrito = [];
@@ -2207,25 +2082,8 @@ function irA(id){
 }
 
 
-// Medidas con precio (placeholder hasta conectar API)
-const MEDIDAS = {
-  'carmina':        [{m:'40×25cm', p:93900},{m:'50×30cm', p:103900},{m:'65×40cm', p:118900}],
-  'toscana':        [{m:'40×25cm', p:98900},{m:'50×30cm', p:108900},{m:'65×40cm', p:123900}],
-  'mesina':         [{m:'60cm',    p:111900},{m:'70cm',   p:119900}],
-  'amalfi':         [{m:'20×30×30cm',p:47900},{m:'30×40×35cm',p:59900},{m:'40×50×45cm',p:74900}],
-  'parma':          [{m:'50×35cm',p:135900},{m:'60×45cm',p:149900},{m:'70×60cm',p:169900},{m:'80×70cm',p:189900}],
-  'parma-jaula':    [{m:'30×45cm',p:115900}],
-  'mini-firenze':   [{m:'15×30cm',p:47900},{m:'30×25cm',p:54900}],
-  'cinque-terre':   [{m:'40×35cm',p:171900},{m:'60×54cm',p:221900},{m:'80×70cm',p:318900}],
-  'vicenza':        [{m:'16×65cm',p:37900},{m:'35×55cm',p:78900},{m:'50×80cm',p:97900}],
-  'varapodio':      [{m:'35×25cm',p:205900},{m:'50×46cm',p:239900}],
-  'matera':         [{m:'36×34cm',p:79900,stock:false},{m:'45×42cm',p:79900}],
-  'avellino':       [{m:'10×32×20cm',p:63900,stock:false},{m:'15×55×20cm',p:63900},{m:'15×45×26cm',p:63900}],
-  'arauco':         [{m:'18×40cm',p:69900},{m:'22×55cm',p:69900}],
-  'puglia-bamboo':  [{m:'60×15cm',p:113900},{m:'80×25cm',p:137900}],
-  'calabria':       [{m:'30×30cm',p:75900},{m:'40×40cm',p:89900},{m:'50×50cm',p:97900}],
-  'puglia-rattan':  [{m:'55×44×26cm',p:178900},{m:'70×55×40cm',p:219800},{m:'90×65×50cm',p:287900}],
-};
+// Las medidas y sus precios vienen del tablero (medidas_precio)
+const MEDIDAS = {};
 let selMedida = {}; // { pid: idx }
 
 function getMedidaActual(pid) {
@@ -2303,9 +2161,6 @@ function getMedidaHTMLFull(p) {
 }
 
 // ── CARGA DESDE GOOGLE SHEETS ──────────────────────────
-const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQfW1YpT06l_iM_sMxhzpChXW82s0Vxak7w2P3OgGvWi5oPtJd_-8NkxQIm9GVMB7BI_U1zTq-DtVSt/pub?gid=0&single=true&output=csv';
-const CONFIG_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQfW1YpT06l_iM_sMxhzpChXW82s0Vxak7w2P3OgGvWi5oPtJd_-8NkxQIm9GVMB7BI_U1zTq-DtVSt/pub?gid=2123504709&single=true&output=csv';
-const COMBOS_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQfW1YpT06l_iM_sMxhzpChXW82s0Vxak7w2P3OgGvWi5oPtJd_-8NkxQIm9GVMB7BI_U1zTq-DtVSt/pub?gid=1834184301&single=true&output=csv';
 
 function parseCSV(text) {
   const lines = text.trim().split('\n');
@@ -2354,17 +2209,38 @@ function variantesDesdeSheet(varStr, material) {
   });
 }
 
-// Catálogo: se edita desde el Tablero Nervo (Mayoristas → Catálogo web). El Sheet queda solo de respaldo.
+// Catálogo: se edita desde el Tablero Nervo (Mayoristas → Catálogo web). Es la única fuente de precios.
 const CATALOGO_FN = 'https://ymraduqedgmvstmlqevx.supabase.co/functions/v1/mayorista';
 function filaTablero(o, keys) {
   const r = {};
   keys.forEach(k => r[k] = String(o[k] == null ? '' : o[k]).trim());
   return r;
 }
+async function pedirCatalogo() {
+  for (let i = 0; i < 2; i++) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const res = await fetch(CATALOGO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'catalogo' }), signal: ctl.signal });
+      const j = await res.json();
+      if (j && j.ok && Array.isArray(j.p) && j.p.length) return j;
+    } catch(e) { console.warn('El catálogo no cargó:', e); }
+    finally { clearTimeout(t); }
+    if (!i) await new Promise(r => setTimeout(r, 700));
+  }
+  return null;
+}
+function avisoSinCatalogo() {
+  if (document.getElementById('nvSinCat')) return;
+  const d = document.createElement('div'); d.id = 'nvSinCat';
+  d.style.cssText = 'position:fixed;inset:0;z-index:700;background:rgba(245,240,233,.96);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#35261E';
+  d.innerHTML = '<div style="max-width:340px"><h3 style="font-size:22px;font-weight:400;margin:0 0 10px">No pudimos cargar el catálogo</h3><p style="font-size:15px;line-height:1.5;margin:0 0 20px">Revisá tu conexión y probá de nuevo. Si ya armaste un pedido, sigue guardado.</p>' +
+    '<button type="button" onclick="location.reload()" style="display:block;width:100%;min-height:46px;border:0;border-radius:10px;background:#35261E;color:#F5F0E9;font:500 15px Outfit,sans-serif;cursor:pointer;margin:0 0 10px">Probar de nuevo</button>' +
+    '<a href="https://wa.me/' + WA + '" target="_blank" rel="noopener" style="display:block;padding:12px;color:#6A4531;font-size:15px">Escribinos por WhatsApp</a></div>';
+  document.body.appendChild(d);
+}
 async function catalogoTablero() {
   try {
-    const res = await fetch(CATALOGO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'catalogo' }) });
-    const j = await res.json();
+    const j = await pedirCatalogo();
     if (!j || !j.ok || !Array.isArray(j.p) || !j.p.length) return null;
     if (window.__nvPrev && window.__nvPrev.id) { const i = j.p.findIndex(x => x.id === window.__nvPrev.id); if (i >= 0) j.p[i] = window.__nvPrev; else j.p.push(window.__nvPrev); }
     const hoy = new Date().toISOString().slice(0, 10);
@@ -2375,14 +2251,15 @@ async function catalogoTablero() {
       prods: j.p.map(o => { if (o.colores && typeof o.colores === 'object') { try { Object.keys(o.colores).forEach(k => { if (/^#[0-9a-fA-F]{3,8}$/.test(String(o.colores[k]))) C[k] = o.colores[k]; }); } catch(e){} } try { String(o.variantes || '').split('|').forEach(k => { k = k.trim(); if (!k || C[k]) return; const t = k.toLowerCase(); const g = /negr/.test(t) ? '#1E1814' : /blanc|off ?white|crema/.test(t) ? '#F0EDE8' : /gris/.test(t) ? '#9B9590' : /habano/.test(t) ? '#C4966A' : /tostad|miel|marr/.test(t) ? '#A9784A' : /natural|crud|beige|arena|lino/.test(t) ? '#E8D5B0' : /verde|oliva/.test(t) ? '#7D8B6A' : /terracot/.test(t) ? '#B5654A' : ''; if (g) C[k] = g; }); } catch(e){} const r = filaTablero(o, PK); if (o.descHasta && hoy > o.descHasta) r.descuento = ''; r._x = { ficha: o.ficha, desc: o.desc, dest: o.dest, galeria: o.galeria, estado: o.estado, estadoNota: o.estadoNota, cantDesc: o.cantDesc }; return r; }),
       combos: (j.k || []).map(o => { const r = filaTablero(o, KK); if (Array.isArray(o.productos) && o.productos.length) r.productos = o.productos; return r; })
     };
-  } catch(e) { console.warn('Catálogo del tablero no cargó, uso el Sheet:', e); return null; }
+  } catch(e) { console.warn('Catálogo del tablero no cargó:', e); return null; }
 }
 
 async function cargarDesdeSheets() {
   const TAB = await catalogoTablero();
+  if (!TAB) { avisoSinCatalogo(); return; }
   // Cargar config (anuncio)
   try {
-    const confRows = TAB ? TAB.conf : parseCSV(await (await fetch(CONFIG_CSV)).text());
+    const confRows = TAB.conf;
     const anuncio = confRows.find(r => r.clave === 'anuncio');
     if(anuncio && anuncio.valor && anuncio.valor.trim()) {
       document.getElementById('texto-anuncio').textContent = anuncio.valor.trim();
@@ -2391,7 +2268,7 @@ async function cargarDesdeSheets() {
   } catch(e) { console.warn('Config no cargó:', e); }
 
   try {
-    const rows = TAB ? TAB.prods : parseCSV(await (await fetch(SHEET_CSV)).text());
+    const rows = TAB.prods;
 
     // Resetear productos
     const cats = { colgantes:[], veladores:[], pie:[], apliques:[] };
@@ -2466,7 +2343,7 @@ async function cargarDesdeSheets() {
 
     // Actualizar PRODUCTOS con los del Sheet (si hay datos)
     Object.keys(cats).forEach(cat => {
-      if(cats[cat].length > 0) PRODUCTOS[cat] = cats[cat];
+      PRODUCTOS[cat] = cats[cat];
     });
 
     console.log('✓ Productos cargados desde Sheets');
@@ -2476,7 +2353,7 @@ async function cargarDesdeSheets() {
 
   // Cargar combos desde Sheet
   try {
-    const combosRows = TAB ? TAB.combos : parseCSV(await (await fetch(COMBOS_CSV)).text());
+    const combosRows = TAB.combos;
     if(combosRows.length > 0) {
       COMBOS.length = 0; // limpiar array
       combosRows.forEach(r => {
@@ -2523,6 +2400,8 @@ async function cargarDesdeSheets() {
   renderSeccion('pie');
   renderSeccion('apliques');
   renderCombos();
+  window.__nvCargado = 1;
+  if (window.nvRecuperarPedido) window.nvRecuperarPedido();
 }
 
 function generarSVGsCombo(c) {
@@ -3410,6 +3289,65 @@ cargarDesdeSheets();
     });
   }
   setInterval(poner, 700); poner();
+})();
+</script>
+<script>
+/* ===== WEB: el pedido queda guardado en este celu/compu (30 días) y vuelve con el precio y el stock de hoy ===== */
+(function(){
+  if (window.__nvGuarda || /[?&]preview=1/.test(location.search)) return; window.__nvGuarda = 1;
+  var K = 'nvPedido', DIAS = 30, listo = false;
+  function prod(id){ for (var c in PRODUCTOS){ var p = PRODUCTOS[c].find(function(x){ return x.id === id; }); if (p) return p; } return null; }
+  function ficha(it){
+    var m = /^(.*)-(\d+)-(\d+)$/.exec(it.key), o = { n: it.nombre, q: it.cantidad, p: it.precio };
+    if (!m){ o.combo = 1; return o; }
+    var p = prod(m[1]), ms = p && getMedidasDelProducto(p);
+    o.id = m[1]; o.v = (p && p.variantes[+m[2]]) || ''; o.m = (ms && ms[+m[3]] && ms[+m[3]].m) || '';
+    return o;
+  }
+  function guardar(){
+    if (!listo) return;
+    try { if (carrito.length) localStorage.setItem(K, JSON.stringify({ t: Date.now(), i: carrito.map(ficha) })); else localStorage.removeItem(K); } catch(e){}
+  }
+  function armar(o){
+    var q = Math.max(1, Math.min(9999, parseInt(o.q, 10) || 1));
+    if (o.combo){
+      var i = COMBOS.findIndex(function(c){ return c.nombre === o.n; }); if (i < 0) return null;
+      return { key: 'combo-' + i, nombre: COMBOS[i].nombre, variante: 'Combo', precio: COMBOS[i].precio, cantidad: q, foto: COMBOS[i].foto ? CDN + '/' + COMBOS[i].foto + '.webp' : null };
+    }
+    var p = prod(o.id); if (!p || p.stock === 'NO') return null;
+    var vi = o.v ? p.variantes.indexOf(o.v) : 0; if (vi < 0 || (!o.v && p.variantes.length)) return null;
+    if (o.v && p.stock_variantes && p.stock_variantes[VAR_ABBR[o.v] || o.v] === 'NO') return null;
+    var ms = getMedidasDelProducto(p), mi = 0, med = null;
+    if (ms){ mi = ms.findIndex(function(x){ return x.m === o.m; }); if (mi < 0) return null; med = ms[mi]; if (med.stock === false) return null; }
+    else if (o.m) return null;
+    return { key: p.id + '-' + vi + '-' + mi, nombre: p.nombre, variante: [med ? med.m : '', o.v].filter(Boolean).join(' · ') || '—', precio: med ? Number(med.p) || 0 : p.precio, cantidad: q, foto: fotoURL(p, p.variantes[vi]) };
+  }
+  function aviso(t){
+    var v = document.getElementById('nvAvisoPed'), ci = document.getElementById('citems'); if (!ci) return;
+    if (!t){ if (v) v.remove(); return; }
+    if (!v){ v = document.createElement('div'); v.id = 'nvAvisoPed'; v.style.cssText = 'margin:12px 16px 0;padding:10px 12px;border-radius:10px;background:#F1ECE6;color:#35261E;font-size:13px;line-height:1.45'; ci.parentNode.insertBefore(v, ci); }
+    v.textContent = t;
+  }
+  function leer(txt){
+    var g = null; try { g = JSON.parse(txt || 'null'); } catch(e){}
+    if (!g || !Array.isArray(g.i) || Date.now() - g.t > DIAS * 864e5) g = { i: [] };
+    var fuera = [], cambio = false, r = [];
+    g.i.forEach(function(o){ var it = null; try { it = armar(o); } catch(e){} if (!it){ fuera.push(o.n); return; } if (it.precio !== o.p) cambio = true; r.push(it); });
+    carrito = r; pintar();
+    r.forEach(function(it){ var m = /^(.*)-\d+-\d+$/.exec(it.key); if (m) try { actualizarBtnCard(m[1]); } catch(e){} });
+    aviso([fuera.length ? 'Ya no están disponibles: ' + fuera.join(', ') + '.' : '', cambio ? 'Algunos precios se actualizaron desde tu última visita.' : ''].filter(Boolean).join(' '));
+  }
+  var pintar = actualizarCarrito;
+  actualizarCarrito = function(){ pintar(); guardar(); };
+  window.nvRecuperarPedido = function(){
+    if (listo) return;
+    var txt = null; try { txt = localStorage.getItem(K); } catch(e){}
+    if (txt) leer(txt);
+    listo = true; if (txt) guardar();
+  };
+  /* si tiene la web abierta en dos pestañas, las dos muestran el mismo pedido */
+  window.addEventListener('storage', function(e){ if (listo && e.key === K) leer(e.newValue); });
+  if (window.__nvCargado) window.nvRecuperarPedido();
 })();
 </script>
 </body>
