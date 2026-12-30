@@ -845,9 +845,9 @@
     <div class="menu-section-label">Catálogo</div>
     <div class="menu-nav">
       <button class="menu-nav-btn" onclick="irA('colgantes')">Colgantes</button>
+      <button class="menu-nav-btn" onclick="irA('apliques')">Apliques de pared</button>
       <button class="menu-nav-btn" onclick="irA('veladores')">Veladores</button>
       <button class="menu-nav-btn" onclick="irA('pie')">Veladores de pie</button>
-      <button class="menu-nav-btn" onclick="irA('apliques')">Apliques de pared</button>
       <button class="menu-nav-btn" onclick="irA('combos')">Combos</button>
       <button class="menu-nav-btn" onclick="irA('condiciones')">Condiciones</button>
     </div>
@@ -924,9 +924,9 @@
 <div class="categorias-nav" id="categoriasNav">
   <button class="cat-btn active" onclick="navCategoria('todo', this)">Ver todo</button>
   <button class="cat-btn" onclick="navCategoria('colgantes', this)">Colgantes</button>
+  <button class="cat-btn" onclick="navCategoria('apliques', this)">Apliques</button>
   <button class="cat-btn" onclick="navCategoria('veladores', this)">Veladores de mesa</button>
   <button class="cat-btn" onclick="navCategoria('pie', this)">Veladores de pie</button>
-  <button class="cat-btn" onclick="navCategoria('apliques', this)">Apliques</button>
   <button class="cat-btn" onclick="navCategoria('combos', this)">Combos</button>
   <button class="cat-btn" onclick="navCategoria('condiciones', this)">Condiciones de compra</button>
 </div>
@@ -960,6 +960,11 @@
   <div id="grid-colgantes"></div>
 </div>
 
+<div id="apliques" class="seccion">
+  <div class="seccion-titulo"><h2>Apliques de pared</h2><div class="linea"></div><div class="count" id="count-apliques"></div></div>
+  <div id="grid-apliques"></div>
+</div>
+
 <div id="veladores" class="seccion">
   <div class="seccion-titulo"><h2>Veladores de mesa</h2><div class="linea"></div><div class="count" id="count-veladores"></div></div>
   <div id="grid-veladores"></div>
@@ -968,11 +973,6 @@
 <div id="pie" class="seccion">
   <div class="seccion-titulo"><h2>Veladores de pie</h2><div class="linea"></div><div class="count" id="count-pie"></div></div>
   <div id="grid-pie"></div>
-</div>
-
-<div id="apliques" class="seccion">
-  <div class="seccion-titulo"><h2>Apliques de pared</h2><div class="linea"></div><div class="count" id="count-apliques"></div></div>
-  <div id="grid-apliques"></div>
 </div>
 
 <div id="combos" class="combos-wrap">
@@ -1006,7 +1006,7 @@
       <div class="acordeon-contenido">
         <div class="acordeon-texto">
           <strong>Con stock disponible:</strong> entrega entre 1 y 5 días hábiles.<br><br>
-          <strong>Sin stock o producción a pedido:</strong> hasta 30 días según el volumen. Si el pedido está listo antes, te notificamos para coordinar la entrega.
+          <strong>Sin stock o producción a pedido:</strong> de 7 a 25 días según el volumen. Si el pedido está listo antes, te notificamos para coordinar la entrega.
         </div>
       </div>
     </div>
@@ -2818,7 +2818,7 @@ cargarDesdeSheets();
 <script>
 /* ===== WEB NUEVA: 3 vistas (Destacados · Catálogo entero · Lista rápida) y botón "Ver más" ===== */
 (function(){
-  var CATS = [['colgantes','Colgantes'],['veladores','Veladores de mesa'],['pie','Veladores de pie'],['apliques','Apliques']];
+  var CATS = [['colgantes','Colgantes'],['apliques','Apliques'],['veladores','Veladores de mesa'],['pie','Veladores de pie']];
   var SECC = null, VISTA = null, FILTRO = 'todo';
   var css = document.createElement('style');
   css.textContent =
@@ -2938,7 +2938,7 @@ cargarDesdeSheets();
     if (!listo && n < 80) return; clearInterval(t);
     armar();
     fetch(CATALOGO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'catalogo' }) })
-      .then(function(r){ return r.json(); }).then(function(j){ SECC = (j && j.s) || []; if (SECC.some(function(s){ return s.visible !== false && (s.productos || []).length; }) && !new URLSearchParams(location.search).get('p')) poner('dest'); else repintar(); }, function(){ SECC = []; });
+      .then(function(r){ return r.json(); }).then(function(j){ SECC = (j && j.s) || []; window.__nvSecc = SECC; if (new URLSearchParams(location.search).get('sel') && SECC.some(function(s){ return s.visible !== false && (s.productos || []).length; }) && !new URLSearchParams(location.search).get('p')) poner('dest'); else repintar(); }, function(){ SECC = []; });
   }, 250);
 })();
 </script>
@@ -3348,6 +3348,213 @@ cargarDesdeSheets();
   /* si tiene la web abierta en dos pestañas, las dos muestran el mismo pedido */
   window.addEventListener('storage', function(e){ if (listo && e.key === K) leer(e.newValue); });
   if (window.__nvCargado) window.nvRecuperarPedido();
+})();
+</script>
+<script>
+/* ===== WEB NUEVA: entrada ordenada — catálogo directo, categorías con cantidad, "cómo comprar", filtro por material y lista rápida como ícono ===== */
+(function(){
+  if (window.__nvOrden) return; window.__nvOrden = 1;
+  var WA = 'https://wa.me/5493518622392';
+  /* los links de selección (?sel=) siguen abriendo su selección arriba, como siempre */
+  var SEL = !!new URLSearchParams(location.search).get('sel');
+  var st = document.createElement('style');
+  st.textContent =
+    /* categorías: una sola barra, en pastillas con cantidad */
+    '.categorias-nav{gap:8px!important;padding:10px 16px!important}' +
+    '.categorias-nav .cat-btn{opacity:1!important;border:1px solid var(--arena)!important;border-radius:99px!important;padding:10px 16px!important;font-size:13.5px!important;letter-spacing:0!important;text-transform:none!important;font-weight:500!important;background:#fff;color:var(--chocolate);min-height:42px}' +
+    '.categorias-nav .cat-btn.active{background:var(--chocolate)!important;border-color:var(--chocolate)!important;color:#fff!important}' +
+    '.categorias-nav .cat-btn .nvn{font-weight:400;opacity:.65;margin-left:5px}' +
+    '.categorias-nav .cat-btn.nvo-fuera{display:none!important}' +
+    /* vistas: grilla / lista rápida como íconos al lado del buscador */
+    '#nvVis{flex:0 0 auto!important;max-width:none!important;margin:0!important;padding:3px!important;border-radius:10px!important}' +
+    '.busqueda-fila #nvVis{flex:0 0 auto!important;margin:0!important}' +
+    '#nvVis button[data-v="dest"]{display:none!important}' +
+    '.nvo-sel #nvVis button[data-v="dest"]{display:flex!important;width:auto!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap}' +
+    '#nvVis button{flex:0 0 auto!important;width:42px;height:38px;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:8px!important}' +
+    '.busqueda-fila{gap:10px!important}' +
+    '.busqueda-fila > div:first-child{flex:1 1 380px!important}' +
+    '@media(min-width:900px){.busqueda-fila > div:first-child{flex:1 1 auto!important}}' +
+    /* cómo comprar */
+    '#nvPasos{background:var(--lino);border-bottom:1px solid var(--arena)}' +
+    '#nvPasos .in{max-width:1200px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;font-size:14px;color:var(--chocolate)}' +
+    '#nvPasos .tt{font-size:11.5px;letter-spacing:.14em;font-weight:600;text-transform:uppercase}' +
+    '#nvPasos .ps{display:flex;align-items:center;gap:9px}' +
+    '#nvPasos .ps i{font-style:normal;width:24px;height:24px;flex:none;border-radius:99px;background:var(--chocolate);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}' +
+    '#nvPasos button{margin-left:auto;background:none;border:0;font:inherit;font-size:13.5px;color:var(--chocolate);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px;padding:0 2px}' +
+    '#nvPasos .nt{flex-basis:100%;font-size:12.5px;line-height:1.4;color:var(--chocolate);opacity:.82}' +
+    '@media(max-width:700px){#nvPasos .in{display:grid;grid-template-columns:1fr auto;gap:7px 10px}#nvPasos .ps,#nvPasos .nt{grid-column:1 / -1}#nvPasos button{grid-column:2;grid-row:1}}' +
+    /* más vendidos: una sola fila arriba del catálogo */
+    '#nvTop{max-width:1200px;margin:0 auto}' +
+    '#nvTop .nvs-grid{grid-template-columns:1fr 1fr}' +
+    '@media(min-width:900px){#nvTop .nvs-grid{grid-template-columns:repeat(5,1fr)}}' +
+    /* filtro por material */
+    '#nvMat{display:flex;gap:8px;align-items:center;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none;max-width:1200px;margin:0 auto}#nvMat::-webkit-scrollbar{display:none}' +
+    '#nvMat span{font-size:11.5px;letter-spacing:.12em;color:var(--gris);text-transform:uppercase;flex:none}' +
+    '#nvMat button{flex:none;border:0;background:var(--lino);color:var(--chocolate);font:inherit;font-size:13.5px;padding:10px 15px;border-radius:99px;cursor:pointer;min-height:40px}' +
+    '#nvMat button.on{background:var(--arena);font-weight:500;box-shadow:inset 0 0 0 1.5px var(--chocolate)}' +
+    '.nvm-oculta{display:none!important}' +
+    /* disponibilidad: solo las excepciones (agotado, preventa, a pedido); el stock varía mucho para prometer "disponible" */
+    '.nvdisp{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.3;margin-top:5px;color:var(--chocolate);text-transform:none;letter-spacing:0;font-weight:400}' +
+    '.nvdisp::before{content:"";width:7px;height:7px;border-radius:99px;background:#6E8B5B;flex:none}' +
+    '.nvdisp.nvd-ped::before{background:var(--dorado)}.nvdisp.nvd-pre::before{background:#C89B5A}' +
+    '.nvdisp.nvd-ago{color:var(--gris)}.nvdisp.nvd-ago::before{background:#B3261E}' +
+    /* compu: sin menú de tres rayitas, WhatsApp a la vista */
+    '#nvWa{display:none}' +
+    '@media(min-width:900px){header .hamburger{display:none!important}#nvWa{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--chocolate);text-decoration:none;min-height:40px}#nvWa:hover{text-decoration:underline}}';
+  document.head.appendChild(st);
+
+  var IC_GRILLA = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>';
+  var IC_LISTA = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  var IC_WA = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg>';
+  var MATS = [['kraft','Kraft / Cordón',/kraft|cord[oó]n/], ['rattan','Rattan',/rattan/], ['seagrass','Seagrass',/seagrass/], ['bamboo','Bamboo',/bamb/], ['tela','Tela',/arpillera|tela|microtul|lienzo|lino/]];
+  var MAT = 'todos', SECC = null, pintando = false;
+
+  function eh(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function prodX(pid){ var low = String(pid).toLowerCase(); for (var c in PRODUCTOS){ var p = PRODUCTOS[c].find(function(x){ return String(x.id).toLowerCase() === low; }); if (p) return { p: p, c: c }; } return null; }
+  function matDe(p){ var m = String(p.material || '').toLowerCase(); for (var i = 0; i < MATS.length; i++) if (MATS[i][2].test(m)) return MATS[i][0]; return 'otros'; }
+  function dispo(p){
+    var t = (p && p._tab) || {}, e = String(t.estado || ''), k = (p.stock === 'NO' || e === 'ago') ? 'ago' : e === 'pre' ? 'pre' : e === 'ped' ? 'ped' : 'ok';
+    if (k === 'ok') return '';
+    var tx = { ped: 'A pedido', pre: 'Preventa', ago: 'Agotado' }[k], nota = String(t.estadoNota || '').trim();
+    return '<div class="nvdisp nvd-' + k + '">' + tx + (nota ? ' · ' + eh(nota) : '') + '</div>';
+  }
+  function tarjetasCat(raiz){ return Array.prototype.map.call((raiz || document).querySelectorAll('.card, .card-full'), function(card){ var i = card.querySelector('[id^="img-"]'); return { card: card, x: i ? prodX(i.id.slice(4)) : null }; }); }
+  function disponibilidad(){
+    pintando = true;
+    tarjetasCat().forEach(function(o){
+      if (!o.x) return;
+      var ancla = o.card.querySelector('.card-material-compact, .card-full-material') || o.card.querySelector('.card-nombre-compact, .card-full-nombre'); if (!ancla) return;
+      var html = dispo(o.x.p), ya = o.card.querySelector('.nvdisp');
+      if (ya){ if (!html) ya.remove(); else if (ya.outerHTML !== html) ya.outerHTML = html; return; }
+      if (html) ancla.insertAdjacentHTML('afterend', html);
+    });
+    setTimeout(function(){ pintando = false; }, 0);
+  }
+  function vistaActual(){ var b = document.querySelector('#nvVis button.on'); return b ? b.dataset.v : 'cat'; }
+  function catActiva(){ var b = document.querySelector('#categoriasNav .cat-btn.active'); var m = b && (b.getAttribute('onclick') || '').match(/'([a-z]+)'/); return m ? m[1] : 'todo'; }
+
+  /* 1 · pasos de compra arriba de todo */
+  function pasos(){
+    if (document.getElementById('nvPasos')) return;
+    var h = document.querySelector('header'); if (!h) return;
+    var d = document.createElement('div'); d.id = 'nvPasos';
+    d.innerHTML = '<div class="in"><span class="tt">Cómo comprar</span>' +
+      '<span class="ps"><i>1</i>Elegí 8 unidades o más, mix libre</span>' +
+      '<span class="ps"><i>2</i>Mandanos el pedido por WhatsApp</span>' +
+      '<span class="ps"><i>3</i>Señás el 60% y arrancamos</span>' +
+      '<button type="button">Ver condiciones de compra</button>' +
+      '<span class="nt">Te confirmamos stock y plazo al recibir tu pedido: de 1 a 5 días hábiles si hay stock, de 7 a 25 días si se fabrica.</span></div>';
+    h.parentNode.insertBefore(d, h.nextSibling);
+    d.querySelector('button').addEventListener('click', function(){ if (typeof navCategoria === 'function') navCategoria('condiciones', null); });
+    if (!document.getElementById('nvWa')){
+      var a = document.createElement('a'); a.id = 'nvWa'; a.href = WA; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = IC_WA + 'WhatsApp +54 9 351 862-2392';
+      h.insertBefore(a, h.firstChild);
+    }
+  }
+
+  /* 2 · categorías con cantidad */
+  function categorias(){
+    var n = { colgantes: 0, veladores: 0, pie: 0, apliques: 0 }, tot = 0;
+    Object.keys(n).forEach(function(c){ n[c] = (PRODUCTOS[c] || []).filter(function(p){ return p && p.nombre; }).length; tot += n[c]; });
+    n.todo = tot; n.combos = (typeof COMBOS !== 'undefined' && COMBOS) ? COMBOS.length : 0;
+    var nombres = { todo: 'Todo', colgantes: 'Colgantes', veladores: 'Veladores de mesa', pie: 'Veladores de pie', apliques: 'Apliques', combos: 'Combos' };
+    Array.prototype.forEach.call(document.querySelectorAll('#categoriasNav .cat-btn'), function(b){
+      var m = (b.getAttribute('onclick') || '').match(/'([a-z]+)'/), id = m ? m[1] : '';
+      if (id === 'condiciones'){ b.classList.add('nvo-fuera'); return; }
+      if (!nombres[id]) return;
+      b.innerHTML = eh(nombres[id]) + (n[id] ? '<span class="nvn">' + n[id] + '</span>' : '');
+    });
+  }
+
+  /* 3 · grilla / lista rápida como íconos, al lado del buscador */
+  function vistas(){
+    var v = document.getElementById('nvVis'), f = document.querySelector('.busqueda-fila'), sb = document.getElementById('sortBar');
+    if (!v || !f || !sb) return false;
+    var c = v.querySelector('[data-v="cat"]'), l = v.querySelector('[data-v="lista"]');
+    if (c && !c.querySelector('svg')){ c.innerHTML = IC_GRILLA; c.setAttribute('aria-label', 'Ver en grilla'); c.title = 'Ver en grilla'; }
+    if (l && !l.querySelector('svg')){ l.innerHTML = IC_LISTA; l.setAttribute('aria-label', 'Ver en lista rápida'); l.title = 'Lista rápida'; }
+    if (SEL){ document.body.classList.add('nvo-sel'); var d = v.querySelector('[data-v="dest"]'); if (d && d.textContent !== 'Tu selección') d.textContent = 'Tu selección'; }
+    if (v.parentElement !== f) f.insertBefore(v, sb);
+    return true;
+  }
+
+  /* 4 · una sola fila de destacados arriba del catálogo */
+  function tarjeta(p, s){
+    var q = carrito.filter(function(x){ return x.key.indexOf(p.id + '-') === 0; }).reduce(function(a, x){ return a + x.cantidad; }, 0);
+    var b = String(p.badge || '').toLowerCase(), tg = b === 'nuevo' ? '<span class="tg n">NUEVO</span>' : ''; /* en esta fila ya son todos de alta rotación: no repite "Best seller" */
+    var fs = s && s.fotos && s.fotos[p.id] ? String(s.fotos[p.id]) : '', f = fs;
+    if (!f){ try { f = fotoURL(p, p.variantes && p.variantes.length ? p.variantes[sel[p.id] || 0] : null) || ''; } catch(e){ f = ''; } }
+    var m = getMedidasDelProducto(p), pr;
+    if (m && m.length > 1){ var ps = m.filter(function(x){ return x.stock !== false; }).map(function(x){ return Number(x.p) || 0; }).filter(Boolean); pr = ps.length ? '<small>desde</small> ' + fmt(Math.min.apply(null, ps)) : fmt(getPrecio(p)); } else pr = fmt(getPrecio(p));
+    var sin = p.stock === 'NO';
+    return '<div class="nvc" data-pid="' + eh(p.id) + '"><div class="im" data-ver="' + eh(p.id) + '" style="background-image:url(\'' + eh(f) + '\')">' + tg + '</div><b data-ver="' + eh(p.id) + '">' + eh(p.nombre) + '</b><div class="pr">' + pr + '</div>' + dispo(p) +
+      '<div class="nvbt"><button type="button" class="nvvm" data-ver="' + eh(p.id) + '">Ver más</button><button type="button" class="nvag" data-ag="' + eh(p.id) + '"' + (sin ? ' disabled' : '') + '>' + (sin ? 'Sin stock' : q ? '✓ ' + q + ' en pedido' : '+ Agregar') + '</button></div></div>';
+  }
+  function top(){
+    var el = document.getElementById('nvTop');
+    if (!el){
+      var c = document.getElementById('colgantes'); if (!c) return;
+      el = document.createElement('div'); el.id = 'nvTop'; c.parentNode.insertBefore(el, c);
+      el.addEventListener('click', function(e){
+        var t = e.target.closest('[data-ver],[data-ag]'); if (!t) return;
+        if (t.dataset.ver){ var x = prodX(t.dataset.ver); if (x) abrirFicha(x.p.id); return; }
+        var a = prodX(t.dataset.ag); if (a){ agregar(a.p.id, a.c); top(); }
+      });
+    }
+    var buscando = ((document.getElementById('buscador-catalogo') || {}).value || '').trim();
+    var s = (SECC || []).filter(function(x){ return x.visible !== false && (x.productos || []).length; })[0];
+    if (!s || vistaActual() !== 'cat' || catActiva() !== 'todo' || buscando){ el.style.display = 'none'; return; }
+    var max = window.matchMedia('(min-width:900px)').matches ? 5 : 4;
+    var ps = (s.productos || []).map(prodX).filter(Boolean).slice(0, max);
+    if (!ps.length){ el.style.display = 'none'; return; }
+    el.style.display = '';
+    el.innerHTML = '<div class="nvs"><h3>' + eh(s.titulo) + '</h3>' + (s.desc ? '<p>' + eh(s.desc) + '</p>' : '') + '</div><div class="nvs-grid">' + ps.map(function(x){ return tarjeta(x.p, s); }).join('') + '</div>';
+  }
+
+  /* 5 · filtro por material en Colgantes */
+  function material(){
+    var sec = document.getElementById('colgantes'), grid = document.getElementById('grid-colgantes'); if (!sec || !grid) return;
+    var cuenta = { todos: 0, otros: 0 }; MATS.forEach(function(m){ cuenta[m[0]] = 0; });
+    (PRODUCTOS.colgantes || []).forEach(function(p){ if (p && p.nombre){ cuenta.todos++; cuenta[matDe(p)]++; } });
+    var bar = document.getElementById('nvMat');
+    if (!bar){
+      bar = document.createElement('div'); bar.id = 'nvMat';
+      var t = sec.querySelector('.seccion-titulo'); if (t && t.nextSibling) sec.insertBefore(bar, t.nextSibling); else sec.insertBefore(bar, grid);
+      bar.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; MAT = b.dataset.m; material(); });
+    }
+    var ops = [['todos','Todos']].concat(MATS.map(function(m){ return [m[0], m[1]]; })).concat([['otros','Otros']]).filter(function(o){ return cuenta[o[0]] > 0; });
+    if (!cuenta[MAT]) MAT = 'todos';
+    var html = '<span>Material</span>' + ops.map(function(o){ return '<button type="button" data-m="' + o[0] + '"' + (o[0] === MAT ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + o[1] + '</button>'; }).join('');
+    if (bar.innerHTML !== html) bar.innerHTML = html;
+    pintando = true;
+    tarjetasCat(grid).forEach(function(o){ o.card.classList.toggle('nvm-oculta', !(MAT === 'todos' || (o.x && matDe(o.x.p) === MAT))); });
+    var cn = document.getElementById('count-colgantes'); if (cn){ var tx = cuenta[MAT] + ' productos'; if (cn.textContent !== tx) cn.textContent = tx; }
+    setTimeout(function(){ pintando = false; }, 0);
+  }
+
+  function todo(){ pasos(); categorias(); vistas(); top(); material(); disponibilidad(); }
+
+  var n = 0, t = setInterval(function(){
+    n++; pasos();
+    var listo = typeof PRODUCTOS !== 'undefined' && Object.keys(PRODUCTOS).some(function(c){ return (PRODUCTOS[c] || []).length; }) && document.getElementById('nvVis');
+    if (!listo && n < 120) return; clearInterval(t);
+    todo();
+    /* si entró en "Destacados", pasa al catálogo completo */
+    var c = document.querySelector('#nvVis [data-v="cat"]'); if (!SEL && c && vistaActual() === 'dest') c.click();
+    var g = document.getElementById('grid-colgantes'), tm = null;
+    if (g) new MutationObserver(function(){ if (pintando) return; clearTimeout(tm); tm = setTimeout(material, 80); }).observe(g, { childList: true, subtree: true });
+    var td = null; ['colgantes','apliques','veladores','pie'].forEach(function(c){ var gg = document.getElementById('grid-' + c); if (gg) new MutationObserver(function(){ if (pintando) return; clearTimeout(td); td = setTimeout(disponibilidad, 90); }).observe(gg, { childList: true, subtree: true }); });
+    var nav = document.getElementById('categoriasNav'), vis = document.getElementById('nvVis'), bus = document.getElementById('buscador-catalogo'), cc = document.getElementById('ccount');
+    if (nav) nav.addEventListener('click', function(){ setTimeout(top, 60); });
+    if (vis) vis.addEventListener('click', function(){ setTimeout(top, 60); });
+    if (bus) bus.addEventListener('input', function(){ setTimeout(top, 60); });
+    if (cc) new MutationObserver(function(){ setTimeout(top, 200); }).observe(cc, { childList: true, characterData: true, subtree: true });
+    window.matchMedia('(min-width:900px)').addEventListener('change', function(){ vistas(); top(); });
+    function conSecc(s){ SECC = s || []; top(); var b = document.querySelector('#nvVis [data-v="cat"]'); if (!SEL && b && vistaActual() === 'dest') b.click(); top(); }
+    if (window.__nvSecc) conSecc(window.__nvSecc);
+    else { var k = 0, ts = setInterval(function(){ k++; if (window.__nvSecc){ clearInterval(ts); conSecc(window.__nvSecc); } else if (k === 8 && typeof CATALOGO_FN !== 'undefined'){ fetch(CATALOGO_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'catalogo' }) }).then(function(r){ return r.json(); }).then(function(j){ if (!window.__nvSecc){ clearInterval(ts); conSecc((j && j.s) || []); } }, function(){}); } else if (k > 60) clearInterval(ts); }, 250); }
+  }, 250);
 })();
 </script>
 </body>
